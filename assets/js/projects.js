@@ -46,7 +46,12 @@ export const projects = [
     access: "En ligne — bêta fermée",
     link: "https://getoneway.be",
     linkLabel: "Visiter getoneway.be",
-    images: [],
+    images: [
+      {
+        src: "assets/img/projects/oneway/oneway-1.jpg",
+        alt: "Page d'accueil de getoneway.be : logo Oneway doré, slogan « Chaque expédition est un aller simple » et boutons de connexion Discord",
+      },
+    ],
   },
   {
     id: "miroir",
