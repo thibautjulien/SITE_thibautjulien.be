@@ -11,7 +11,7 @@
  *   7. Formulaire de contact (Formspree)
  *   8. Initialisation
  */
-import { projects, filters, coverColors } from "./projects.js";
+import { projects, filters, coverColors } from "./projects.js?v=3";
 
 /* 1. Configuration --------------------------------------------------------- */
 
@@ -169,6 +169,7 @@ const dlg = {
   access: $("#dialog-access"),
   link: $("#dialog-link"),
   linkLabel: $("#dialog-link-label"),
+  github: $("#dialog-github"),
   ask: $("#dialog-ask"),
   close: $("#dialog-close"),
 };
@@ -199,8 +200,8 @@ function showShot(index) {
       alt: image.alt,
       loading: "lazy",
       decoding: "async",
-      width: "1600",
-      height: "800",
+      width: image.width ?? "1600",
+      height: image.height ?? "900",
     })
   );
 
@@ -251,17 +252,18 @@ function openProject(project, trigger) {
     dlg.link.hidden = false;
     dlg.link.href = project.link;
     dlg.linkLabel.textContent = project.linkLabel || "Voir le projet";
-    if (isExternal(project.link)) {
-      dlg.link.target = "_blank";
-      dlg.link.rel = "noopener noreferrer";
-    } else {
-      dlg.link.removeAttribute("target");
-      dlg.link.removeAttribute("rel");
-    }
+    // Le lien s'ouvre dans un nouvel onglet pour ne pas quitter le portfolio
+    dlg.link.target = "_blank";
+    dlg.link.rel = isExternal(project.link) ? "noopener noreferrer" : "noopener";
   } else {
     dlg.link.hidden = true;
     dlg.link.removeAttribute("href");
   }
+
+  // Bouton GitHub : seulement si le dépôt est public
+  dlg.github.hidden = !project.github;
+  if (project.github) dlg.github.href = project.github;
+  else dlg.github.removeAttribute("href");
 
   renderThumbs(project.images ?? []);
   showShot(0);

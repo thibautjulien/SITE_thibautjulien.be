@@ -87,8 +87,21 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-h) + 8px); /* ancres sous le header sticky */
-  scrollbar-gutter: stable; /* évite le saut de mise en page quand on bloque le scroll */
   -webkit-text-size-adjust: 100%;
+}
+
+/* Barres de défilement masquées (le défilement reste possible : molette, tactile, clavier) */
+html,
+.project-dialog {
+  scrollbar-width: none;
+}
+::-webkit-scrollbar {
+  display: none;
+}
+
+/* L'attribut hidden doit toujours l'emporter (ex. sur .btn qui est en inline-flex) */
+[hidden] {
+  display: none !important;
 }
 
 /* Défilement bloqué pendant l'ouverture de la fenêtre de détails */
@@ -797,8 +810,11 @@ textarea {
   font-weight: 800;
   font-size: 88px;
   line-height: 1;
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--c-accent);
+  /* Lettre pleine + filtre SVG #letter-outline (index.html) qui n'en garde que le bord.
+     Contrairement à -webkit-text-stroke, ça ne dessine pas les contours internes
+     qui se chevauchent dans certaines lettres (ex. le « P »). */
+  color: var(--c-accent);
+  filter: url(#letter-outline);
   opacity: 0.85;
   transition: transform 0.5s var(--ease-out);
 }
@@ -1089,8 +1105,9 @@ textarea {
 .dialog__shot {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 8;
-  object-fit: cover;
+  height: auto;
+  max-height: 72vh;
+  object-fit: contain; /* capture affichée en entier, quel que soit son format */
   background: var(--c-bg);
   animation: fade 0.3s ease both;
 }
@@ -1140,7 +1157,7 @@ textarea {
 
 .dialog__thumbs {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
   gap: var(--s-3);
   padding: var(--s-4) var(--s-6) 0;
 }

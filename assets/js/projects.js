@@ -20,7 +20,8 @@
  *  - access     accès / visibilité
  *  - link       lien du projet ("" si aucun — le bouton est alors masqué)
  *  - linkLabel  texte du bouton de lien
- *  - images     captures : [{ src, alt }]. Tableau vide => emplacement « Capture à venir ».
+ *  - github     lien du dépôt GitHub public ("" si privé — le bouton est alors masqué)
+ *  - images     captures : [{ src, alt, width?, height? }]. Tableau vide => emplacement « Capture à venir ».
  */
 export const projects = [
   {
@@ -46,6 +47,7 @@ export const projects = [
     access: "En ligne — bêta fermée",
     link: "https://getoneway.be",
     linkLabel: "Visiter getoneway.be",
+    github: "",
     images: [
       {
         src: "assets/img/projects/oneway/oneway-1.jpg",
@@ -75,6 +77,7 @@ export const projects = [
     access: "Projet client — code et accès privés",
     link: "",
     linkLabel: "",
+    github: "",
     images: [],
   },
   {
@@ -87,24 +90,29 @@ export const projects = [
     status: "Fin d'études",
     desc: "Projet de fin d'études en design graphique : création d'une marque complète, de zéro.",
     tags: ["Identité visuelle", "Logo", "Print"],
-    long: "Projet de fin d'études en design graphique : imaginer et construire une marque complète à partir d'une page blanche, de la stratégie jusqu'aux supports.",
+    long: "Projet de fin d'études de ma formation en design graphique : créer l'identité complète d'une marque imposée, « Oufti Valet », un stand de frites haut de gamme. J'ai choisi le noir et blanc pour le côté luxe, avec une touche de jaune qui rappelle la frite. Deux mois de travail, du logo jusqu'au site web, avec trois propositions pour la plupart des supports.",
     features: [
-      "Création du nom et du logo",
-      "Charte graphique : couleurs, typographies, règles d’usage",
-      "Déclinaisons sur supports print et digitaux",
+      "Logo et pictogrammes personnalisés",
+      "Affiche et carte de visite",
+      "Dépliant de présentation",
+      "Sac et supports print",
+      "Maquette web puis intégration du site en HTML / CSS",
     ],
-    stack: ["Identité visuelle", "Logo", "Charte graphique", "Print"],
-    role: "Designer graphique",
-    access: "Étude de cas disponible",
-    // Lien relatif : fonctionne en ligne comme en local
-    link: "projects/ouftivalet.html",
-    linkLabel: "Voir l'étude de cas",
+    stack: ["Identité visuelle", "Logo", "Print", "Web design", "HTML / CSS"],
+    role: "Designer graphique, de la conception à l'intégration web",
+    access: "Visuels ci-dessus — site de démonstration en ligne",
+    link: "projects/site_ouftivalet/index.html",
+    linkLabel: "Voir le site réalisé",
+    github: "",
     images: [
-      { src: "assets/img/projects/oufti/oufti-1.jpg", alt: "Oufti Valet : présentation de l'identité visuelle, visuel 1 sur 5" },
-      { src: "assets/img/projects/oufti/oufti-2.jpg", alt: "Oufti Valet : présentation de l'identité visuelle, visuel 2 sur 5" },
-      { src: "assets/img/projects/oufti/oufti-3.jpg", alt: "Oufti Valet : déclinaison de la marque sur support, visuel 3 sur 5" },
-      { src: "assets/img/projects/oufti/oufti-4.jpg", alt: "Oufti Valet : déclinaison de la marque sur support, visuel 4 sur 5" },
-      { src: "assets/img/projects/oufti/oufti-5.jpg", alt: "Oufti Valet : déclinaison de la marque sur support, visuel 5 sur 5" },
+      { src: "assets/img/projects/oufti/oufti-1.jpg", alt: "Logo Oufti Valet : « Valet! » en lettres noires avec une couronne de frites jaune", width: 1600, height: 914 },
+      { src: "assets/img/projects/oufti/oufti-2.jpg", alt: "Pictogrammes personnalisés de la marque : fourchette, burger et chope de bière", width: 1600, height: 914 },
+      { src: "assets/img/projects/oufti/oufti-3.jpg", alt: "Affiche « Original » noire et jaune, et carte de visite recto verso", width: 1600, height: 914 },
+      { src: "assets/img/projects/oufti/oufti-4.jpg", alt: "Dépliant de présentation en quatre volets, noir avec accents jaunes", width: 1600, height: 914 },
+      { src: "assets/img/projects/oufti/oufti-5.jpg", alt: "Maquette web : quatre pages du site Oufti Valet", width: 1600, height: 914 },
+      { src: "assets/img/projects/oufti/oufti-site-1.jpg", alt: "Site Oufti Valet, page d'accueil : « Nos spécialités s'invitent » sur une photo de burger et frites", width: 1600, height: 900 },
+      { src: "assets/img/projects/oufti/oufti-site-2.jpg", alt: "Site Oufti Valet, page tarifs : « Louer notre food truck »", width: 1600, height: 900 },
+      { src: "assets/img/projects/oufti/oufti-site-3.jpg", alt: "Site Oufti Valet, page contact : « Prenez contact pour une location »", width: 1600, height: 900 },
     ],
   },
   {
@@ -125,9 +133,10 @@ export const projects = [
     ],
     stack: ["Angular", "TypeScript", "Tailwind CSS", "PokeAPI"],
     role: "Développement front-end",
-    access: "Projet de formation — démo sur demande",
+    access: "Projet de formation — code public sur GitHub",
     link: "",
     linkLabel: "",
+    github: "https://github.com/thibautjulien/ANGULAR_Pokedex",
     images: [],
   },
 ];
