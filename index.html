@@ -47,7 +47,7 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
     />
 
-    <link rel="stylesheet" href="assets/css/style.css?v=5" />
+    <link rel="stylesheet" href="assets/css/style.css?v=6" />
     <script type="module" src="assets/js/main.js?v=5"></script>
   </head>
 
@@ -122,14 +122,18 @@
         <div class="profile anim-in anim-d4">
           <div class="profile__orb anim-spin" aria-hidden="true"></div>
           <aside class="profile__card anim-float" aria-label="Fiche de présentation">
-            <img
-              class="profile__photo"
-              src="assets/img/photo-profil.jpg"
-              alt="Portrait rond en noir et blanc de Thibaut Julien, souriant, avec des lunettes de soleil"
-              width="760"
-              height="760"
-              fetchpriority="high"
-            />
+            <!-- Fond : la même photo zoomée et floutée ; par-dessus : le portrait rond -->
+            <div class="profile__media">
+              <img class="profile__photo-bg" src="assets/img/photo-profil-fond.jpg" alt="" width="240" height="240" />
+              <img
+                class="profile__photo"
+                src="assets/img/photo-profil.jpg"
+                alt="Portrait rond en noir et blanc de Thibaut Julien, souriant, avec des lunettes de soleil"
+                width="760"
+                height="760"
+                fetchpriority="high"
+              />
+            </div>
             <div class="profile__head">
               <div>
                 <p class="profile__name">Thibaut Julien</p>
