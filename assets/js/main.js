@@ -448,7 +448,7 @@ const VALIDATORS = {
     return EMAIL_PATTERN.test(value.trim()) ? "" : "Cette adresse e-mail ne semble pas valide.";
   },
   message: (value) =>
-    value.trim().length >= 10 ? "" : "Décrivez votre projet en quelques mots (10 caractères minimum).",
+    value.trim().length >= 10 ? "" : "Écrivez votre message en quelques mots (10 caractères minimum).",
 };
 
 function setupContactForm() {
