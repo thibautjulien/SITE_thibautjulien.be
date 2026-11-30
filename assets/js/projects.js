@@ -49,10 +49,10 @@ export const projects = [
     linkLabel: "Visiter getoneway.be",
     github: "",
     images: [
-      {
-        src: "assets/img/projects/oneway/oneway-1.jpg",
-        alt: "Page d'accueil de getoneway.be : logo Oneway doré, slogan « Chaque expédition est un aller simple » et boutons de connexion Discord",
-      },
+      { src: "assets/img/projects/oneway/oneway-1.jpg", alt: "Page d'accueil de getoneway.be : logo Oneway doré, slogan « Chaque expédition est un aller simple » et boutons de connexion Discord", width: 1600, height: 800 },
+      { src: "assets/img/projects/oneway/oneway-2.jpg", alt: "Sections « Comment jouer » et « Ce qui t'attend » de getoneway.be, en cartes dorées sur fond sombre", width: 1600, height: 900 },
+      { src: "assets/img/projects/oneway/oneway-3.jpg", alt: "Écran de connexion du panel staff d'Oneway, avec connexion par Discord", width: 1600, height: 900 },
+      { src: "assets/img/projects/oneway/oneway-4.jpg", alt: "Page d'accueil de getoneway.be sur mobile", width: 390, height: 844 },
     ],
   },
   {
@@ -78,7 +78,10 @@ export const projects = [
     link: "",
     linkLabel: "",
     github: "",
-    images: [],
+    images: [
+      { src: "assets/img/projects/miroir/miroir-1.jpg", alt: "Écran de connexion du panel Game Master de Miroir Maudit : code du site et mot de passe", width: 1600, height: 900 },
+      { src: "assets/img/projects/miroir/miroir-2.jpg", alt: "Tablette joueur : écran d'accès par code de l'escape game « Les Reliques Oubliées »", width: 1600, height: 900 },
+    ],
   },
   {
     id: "oufti",
@@ -137,7 +140,12 @@ export const projects = [
     link: "",
     linkLabel: "",
     github: "https://github.com/thibautjulien/ANGULAR_Pokedex",
-    images: [],
+    images: [
+      { src: "assets/img/projects/pokedex/pokedex-1.jpg", alt: "Pokédex : liste des Pokémon en cartes, barre de recherche et pagination", width: 1600, height: 900 },
+      { src: "assets/img/projects/pokedex/pokedex-2.jpg", alt: "Pokédex : résultats de recherche pour « saur »", width: 1600, height: 900 },
+      { src: "assets/img/projects/pokedex/pokedex-3.jpg", alt: "Pokédex : fiche détaillée de Charizard avec types, taille, poids et statistiques", width: 1600, height: 900 },
+      { src: "assets/img/projects/pokedex/pokedex-4.jpg", alt: "Pokédex sur mobile", width: 390, height: 844 },
+    ],
   },
 ];
 

@@ -11,7 +11,7 @@
  *   7. Formulaire de contact (Formspree)
  *   8. Initialisation
  */
-import { projects, filters, coverColors } from "./projects.js?v=3";
+import { projects, filters, coverColors } from "./projects.js?v=4";
 
 /* 1. Configuration --------------------------------------------------------- */
 
@@ -172,11 +172,15 @@ const dlg = {
   github: $("#dialog-github"),
   ask: $("#dialog-ask"),
   close: $("#dialog-close"),
+  prev: $("#shot-prev"),
+  next: $("#shot-next"),
+  count: $("#shot-count"),
 };
 
 let lastTrigger = null; // carte qui a ouvert la fenêtre (pour y rendre le focus)
 let goToContactOnClose = false;
 let activeProject = null;
+let currentShot = 0; // index de la capture affichée
 
 /** Affiche la capture n° index (ou l'emplacement « Capture à venir »). */
 function showShot(index) {
@@ -192,7 +196,8 @@ function showShot(index) {
     return;
   }
 
-  const image = images[index];
+  currentShot = (index + images.length) % images.length; // boucle : après la dernière, la première
+  const image = images[currentShot];
   dlg.shot.replaceChildren(
     el("img", {
       class: "dialog__shot",
@@ -200,14 +205,16 @@ function showShot(index) {
       alt: image.alt,
       loading: "lazy",
       decoding: "async",
+      draggable: "false", // évite le glisser-déposer natif qui gênerait le swipe
       width: image.width ?? "1600",
       height: image.height ?? "900",
     })
   );
 
   for (const [i, thumb] of [...dlg.thumbs.children].entries()) {
-    thumb.setAttribute("aria-current", String(i === index));
+    thumb.setAttribute("aria-current", String(i === currentShot));
   }
+  dlg.count.textContent = `${currentShot + 1} / ${images.length}`;
 }
 
 function renderThumbs(images) {
@@ -265,6 +272,9 @@ function openProject(project, trigger) {
   if (project.github) dlg.github.href = project.github;
   else dlg.github.removeAttribute("href");
 
+  const many = (project.images ?? []).length > 1;
+  dlg.prev.hidden = dlg.next.hidden = dlg.count.hidden = !many;
+
   renderThumbs(project.images ?? []);
   showShot(0);
 
@@ -276,6 +286,27 @@ function openProject(project, trigger) {
 
 function setupDialog() {
   dlg.close.addEventListener("click", () => dialog.close());
+
+  // Carrousel : flèches, clavier (← →) et glissement du doigt
+  dlg.prev.addEventListener("click", () => showShot(currentShot - 1));
+  dlg.next.addEventListener("click", () => showShot(currentShot + 1));
+
+  dialog.addEventListener("keydown", (event) => {
+    if (dlg.prev.hidden || event.target.matches("input, textarea")) return;
+    if (event.key === "ArrowLeft") showShot(currentShot - 1);
+    if (event.key === "ArrowRight") showShot(currentShot + 1);
+  });
+
+  let swipeStartX = null;
+  dlg.shot.addEventListener("pointerdown", (event) => {
+    swipeStartX = event.clientX;
+  });
+  dlg.shot.addEventListener("pointerup", (event) => {
+    if (swipeStartX === null || dlg.prev.hidden) return;
+    const dx = event.clientX - swipeStartX;
+    swipeStartX = null;
+    if (Math.abs(dx) > 40) showShot(currentShot + (dx < 0 ? 1 : -1));
+  });
 
   // Clic sur le fond : la cible est alors le <dialog> lui-même (son contenu le remplit entièrement)
   dialog.addEventListener("click", (event) => {

@@ -30,8 +30,10 @@
     <meta name="twitter:card" content="summary_large_image" />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/png" href="assets/img/favicon.png" />
-    <link rel="apple-touch-icon" href="images/favicon/apple-touch-icon.png" />
+    <link rel="icon" href="favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/img/favicon/favicon-192.png" />
+    <link rel="apple-touch-icon" href="assets/img/favicon/apple-touch-icon.png" />
 
     <!-- Après une mise à jour du CSS ou du JS, augmentez le numéro ?v= ci-dessous
          (et celui de l'import de projects.js dans main.js) pour que les navigateurs
@@ -45,8 +47,8 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
     />
 
-    <link rel="stylesheet" href="assets/css/style.css?v=3" />
-    <script type="module" src="assets/js/main.js?v=3"></script>
+    <link rel="stylesheet" href="assets/css/style.css?v=4" />
+    <script type="module" src="assets/js/main.js?v=4"></script>
   </head>
 
   <body>
@@ -373,6 +375,14 @@
     <dialog class="project-dialog" id="project-dialog" aria-labelledby="dialog-title">
       <div class="dialog__media">
         <div id="dialog-shot"></div>
+        <!-- Carrousel : flèches et compteur (affichés seulement s'il y a plusieurs captures) -->
+        <button class="carousel-btn carousel-btn--prev" type="button" id="shot-prev" aria-label="Capture précédente" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+        </button>
+        <button class="carousel-btn carousel-btn--next" type="button" id="shot-next" aria-label="Capture suivante" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+        </button>
+        <span class="carousel-count" id="shot-count" hidden></span>
         <span class="status" id="dialog-status"></span>
         <button class="btn dialog__close" type="button" id="dialog-close" aria-label="Fermer les détails du projet">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>

@@ -1149,6 +1149,48 @@ textarea {
   border-color: var(--c-accent);
 }
 
+/* Carrousel de captures */
+.carousel-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--c-border-strong);
+  background: rgba(15, 14, 12, 0.85);
+  color: var(--c-text);
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.carousel-btn:hover {
+  border-color: var(--c-accent);
+  transform: translateY(-50%) scale(1.06);
+}
+.carousel-btn--prev {
+  left: var(--s-4);
+}
+.carousel-btn--next {
+  right: var(--s-4);
+}
+.carousel-count {
+  position: absolute;
+  right: var(--s-4);
+  bottom: var(--s-4);
+  font-family: var(--f-mono);
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: var(--r-xs);
+  background: rgba(15, 14, 12, 0.85);
+  color: var(--c-text-soft);
+}
+#dialog-shot {
+  touch-action: pan-y; /* laisse défiler verticalement, le JS gère le glissement horizontal */
+}
+
 .dialog__media .status {
   position: absolute;
   top: 20px;
