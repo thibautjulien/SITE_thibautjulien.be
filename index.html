@@ -1,179 +1,415 @@
 <!doctype html>
 <html lang="fr">
   <head>
-    <!-- META -->
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <!-- LINK -->
-    <link rel="stylesheet" href="./styles/style.css" />
-    <link rel="stylesheet" href="mediaqueries/mediaqueries.css" />
-    <link rel="icon" type="image/x-icon" href="images/favicon/favicon.ico" />
+    <!-- Active les styles « avec JS » (révélations, menu burger) avant le premier rendu -->
+    <script>document.documentElement.classList.add("js");</script>
 
-    <!-- FONTS -->
+    <title>Thibaut Julien — Designer & développeur web</title>
+    <meta
+      name="description"
+      content="Portfolio de Thibaut Julien, designer graphique et développeur web en Belgique : identité visuelle, sites et applications web, bots Discord. Ouvert aux projets et demandes de devis."
+    />
+    <meta name="theme-color" content="#0F0E0C" />
+    <link rel="canonical" href="https://thibautjulien.be/" />
 
-    <!-- SHANTELL SANS -->
+    <!-- Open Graph (partage sur les réseaux) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:url" content="https://thibautjulien.be/" />
+    <meta property="og:title" content="Thibaut Julien — Je dessine des idées. Puis je les code." />
+    <meta
+      property="og:description"
+      content="Designer graphique et développeur web : du premier croquis jusqu'à la mise en production."
+    />
+    <!-- À remplacer par une vraie image 1200×630 (voir README de la refonte) -->
+    <meta property="og:image" content="https://thibautjulien.be/assets/img/og-image.jpg" />
+    <meta property="og:image:alt" content="Portrait de Thibaut Julien" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="assets/img/favicon.png" />
+    <link rel="apple-touch-icon" href="images/favicon/apple-touch-icon.png" />
+
+    <!-- Polices -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Shantell+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
 
-    <!-- NUNITO -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&family=Shantell+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet" />
-
-    <title>Thibaut JULIEN</title>
-
-    <!-- SCRIPT -->
-    <script type="text/javascript" src="scripts/reveal.js" defer></script>
-    <script type="text/javascript" src="scripts/typewriter.js" defer></script>
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <script type="module" src="assets/js/main.js"></script>
   </head>
 
   <body>
-    <header>
-      <!-- Announce -->
-      <!-- <div class="marquee-container">
-                <div class="marquee">Please note, the site is not completely finished. It is still in development. You may have issues viewing on small screens.</div>
-            </div> -->
+    <a class="skip-link" href="#main">Aller au contenu</a>
 
-      <nav>
-        <!-- Logo -->
-        <div class="nav-logo">
-          <a href="index.html">
-            <img src="./images/logo_blanc_tj.png" />
-          </a>
+    <!-- ===================== HEADER ===================== -->
+    <header class="site-header">
+      <nav class="nav container" aria-label="Navigation principale">
+        <a class="brand" href="#top" aria-label="Thibaut Julien — retour en haut de page">
+          <span class="brand__logo" aria-hidden="true">TJ</span>
+          <span class="brand__name">Thibaut Julien</span>
+        </a>
+
+        <button
+          class="nav__toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="nav-menu"
+          aria-label="Ouvrir le menu"
+        >
+          <svg class="icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          <svg class="icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+
+        <div class="nav__menu" id="nav-menu">
+          <a class="nav__link" href="#about">À propos</a>
+          <a class="nav__link" href="#skills">Compétences</a>
+          <a class="nav__link" href="#projects">Projets</a>
+          <a class="btn btn--primary btn--pill" href="#contact">Me contacter</a>
         </div>
-
-        <!-- Menu -->
-        <ul class="nav-links">
-          <li class="link"><a href="#AboutMe">About Me</a></li>
-          <li class="link"><a href="#Projects">My Projects</a></li>
-          <!-- <li class="link"><a href="./twitch/mytwitch.html">Mon Twitch</a></li> -->
-        </ul>
-
-        <!-- Button "Contact Me" -->
-        <a href="#ContactMe" class="btn">Contact Me</a>
       </nav>
     </header>
 
-    <!-- Article below header NAV -->
-    <article>
-      <div class="container-header reveal">
-        <div class="container-header-textes typewriter-container" data-text="&lt;h1&gt;Hi, I'm Thibaut&lt;/h1&gt;">
-          <h1 class="typewriter-text"></h1>
-          <p>Graphic Designer & Developer Apprentice</p>
-
-          <nav class="nav-header-socials">
-            <a href="https://www.behance.net/thibautjulien2" target="_blank"><img src="./images/reseaux/behance.png" /></a>
-            <a href="https://discord.gg/aU6FvMbVsR" target="_blank"><img src="./images/reseaux/discorde.png" /></a>
-            <a href="https://github.com/Senlwoh" target="_blank"><img src="./images/reseaux/github.png" /></a>
-            <a href="https://www.twitch.tv/howlnes" target="_blank"><img src="./images/reseaux/tic.png" /></a>
-          </nav>
-        </div>
-
-        <div class="container-header-image">
-          <img src="./images/photo-profil.png" />
-        </div>
-      </div>
-    </article>
-
-    <!-- Article "About Me" -->
-    <article>
-      <div class="container-aboutme reveal" id="AboutMe">
-        <div class="wrapper">
-          <h1>About Me</h1>
-
-          <p>
-            Passionate about technology and development for the past 5 years, I am a graphic designer specialized in web design and currently undergoing training to become a web developer. At present,
-            I focus solely on front-end development. By the end of my training, my expertise will cover the entire project lifecycle, from graphic design to production. I enjoy tackling challenges by
-            creating innovative and effective solutions. <br /><br />
-            My goal ? To transform ideas into functional and aesthetically pleasing digital products. I believe in the importance of user experience, performance, and code quality. Every project is an
-            opportunity for me to learn, grow, and contribute to a better digital world.
-            <br /><br />
-            Outside of coding, I enjoy reading, staying updated with new technologies and their updates, outdoor activities, and spending time watching creative content, among other interests. All
-            these activities help nourish my creativity and approach to projects.
+    <main id="main" tabindex="-1">
+      <!-- ===================== HERO ===================== -->
+      <section id="top" class="hero container" aria-labelledby="hero-title">
+        <div class="hero__content">
+          <p class="badge anim-in">
+            <span class="badge__dot anim-pulse" aria-hidden="true"></span>
+            Ouvert aux projets web &amp; demandes de devis
           </p>
-        </div>
-      </div>
-    </article>
 
-    <!-- Article "My Projects" -->
-    <article>
-      <div class="container-projects reveal" id="Projects">
-        <div class="wrapper">
-          <h1>My Projects</h1>
+          <h1 id="hero-title" class="hero__title anim-in anim-d1">
+            Je dessine des idées.<br />
+            <span class="hero__title-accent anim-shine">Puis je les code.</span>
+          </h1>
 
-          <div class="card-container">
-            <!-- CARD ONE -->
-            <div class="card">
-              <div class="card-front">
-                <img src="./images/cards/background-card-ouftivalet-100.jpg" alt="Valet" />
-              </div>
+          <p class="hero__intro anim-in anim-d2">
+            Designer graphique et développeur en formation, je transforme des idées en produits numériques beaux,
+            rapides et bien construits — du premier croquis jusqu'à la mise en production.
+          </p>
 
-              <div class="card-back">
-                <h2>Oufti Valet</h2>
-                <p>This project was my final year work for my graphic design training. I had to create an entire brand from scratch.</p>
-
-                <a href="./projects/ouftivalet.html"><img src="./images/fleche-droite.png" alt="arrow_right" /></a>
-              </div>
-            </div>
-
-            <!-- CARD TWO -->
-            <div class="card">
-              <div class="card-front">
-                <img src="./images/cards/background-card-dawmio-100.jpg" alt="Valet" />
-              </div>
-
-              <div class="card-back">
-                <h2>Dawmio Studio</h2>
-                <p>This project is one of my dreams: the studio I would like to open. This company would offer various services, including graphic design and web development.</p>
-
-                <a href="./projects/dawmiostudio.html"><img src="./images/fleche-droite.png" alt="arrow_right" /></a>
-              </div>
-            </div>
-
-            <!-- CARD THREE -->
-            <!-- <div class="card">
-
-                            <div class="card-front">
-                                <img src="images/cards/background-card-ouftivalet-100.jpg" alt="Valet">
-                            </div>
-
-                            <div class="card-back">
-                                <h2>PROJECT #2</h2>
-                                <p>
-                                    Tant peste am nonsum ia mo et; et L. Mae consignarium vivatque essilvixviris Catilin temporit? Nam sic remquam se, nitibibus, crum tuam porteu tercaet. Cat vilis orum orat veremus. MaLego norsum omantimmor ar inatis. Orum super hos it. Ovidelu dactuosu num nequeirt plis ete id dius novirma, perfente ad in
-                                </p>
-
-                                <a href="#"><img src="images/fleche-droite.png" alt="arrow_right"></a>
-
-                            </div>
-                        </div> -->
+          <div class="hero__actions anim-in anim-d3">
+            <a class="btn btn--primary" href="#projects">
+              Voir mes projets
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+            <a class="btn btn--ghost" href="#contact">Discutons de votre projet</a>
           </div>
         </div>
-      </div>
-    </article>
 
-    <!-- Article (form) "Contact Me" -->
-    <article>
-      <div class="container-contact reveal" id="ContactMe">
-        <div class="wrapper">
-          <h1>Contact Me</h1>
+        <!-- Fiche personnage -->
+        <div class="profile anim-in anim-d4">
+          <div class="profile__orb anim-spin" aria-hidden="true"></div>
+          <aside class="profile__card anim-float" aria-label="Fiche de présentation">
+            <img
+              class="profile__photo"
+              src="assets/img/photo-profil.jpg"
+              alt="Portrait en noir et blanc de Thibaut Julien, souriant, avec des lunettes de soleil"
+              width="830"
+              height="830"
+              fetchpriority="high"
+            />
+            <div class="profile__head">
+              <div>
+                <p class="profile__name">Thibaut Julien</p>
+                <p class="profile__role">Designer · Développeur · Créateur de Dawmio Studio</p>
+              </div>
+              <span class="profile__level">Niv. 5 ans</span>
+            </div>
+            <dl class="profile__stats">
+              <div class="stat"><dt>Design</dt><dd>identité &amp; UI</dd></div>
+              <div class="stat"><dt>Front</dt><dd>Angular · React</dd></div>
+              <div class="stat"><dt>Back</dt><dd>Java · Node</dd></div>
+            </dl>
+          </aside>
+        </div>
+      </section>
 
-          <div class="form-container">
-            <p>You can email me to get more information on the topic of your choice, as well as to request a quote for a web project.</p>
+      <!-- ===================== BANDEAU PROCESS ===================== -->
+      <section class="process" aria-label="Ma méthode en 4 étapes">
+        <ol class="process__list container" data-stagger>
+          <li class="reveal"><span class="process__num">01 —</span> Concevoir l'idée</li>
+          <li class="reveal"><span class="process__num">02 —</span> Designer l'identité &amp; l'UI</li>
+          <li class="reveal"><span class="process__num">03 —</span> Développer front &amp; back</li>
+          <li class="reveal"><span class="process__num">04 —</span> Déployer &amp; maintenir</li>
+        </ol>
+      </section>
 
-            <a href="mailto:thbtjulien21@gmail.com?subject=Demande%20information%20-%20Thibaut%20JULIEN"><button class="submit-btn">Send an email</button></a>
+      <!-- ===================== À PROPOS ===================== -->
+      <section id="about" class="about container" aria-labelledby="about-title">
+        <div class="about__head section-head reveal">
+          <span class="eyebrow">// À PROPOS</span>
+          <h2 id="about-title" class="section-title">Entre le pixel et la ligne de code.</h2>
+        </div>
+
+        <div class="about__body">
+          <div class="about__text reveal">
+            <p>
+              Passionné de technologie depuis environ cinq ans, je suis designer graphique spécialisé en web design, en
+              formation pour devenir développeur. Aujourd'hui je code aussi bien des interfaces en Angular que des API
+              en Java/Spring Boot ou des bots Discord en TypeScript.
+            </p>
+            <p>
+              Mon objectif : maîtriser tout le cycle d'un projet, de la maquette à la mise en production, en soignant
+              l'expérience utilisateur, les performances et la qualité du code. En dehors de l'écran : lecture, veille
+              tech, plein air et contenus créatifs.
+            </p>
+          </div>
+
+          <div class="about__skills">
+            <h3 class="about__skills-label">Soft skills</h3>
+            <ul class="grid-soft" data-stagger>
+              <li class="mini-card reveal">
+                <h4 class="mini-card__title">Œil de designer</h4>
+                <p>Sens du détail, de la cohérence visuelle et de l'UX.</p>
+              </li>
+              <li class="mini-card reveal">
+                <h4 class="mini-card__title">Autonomie</h4>
+                <p>Je mène mes projets seul, de l'idée au déploiement.</p>
+              </li>
+              <li class="mini-card reveal">
+                <h4 class="mini-card__title">Esprit communauté</h4>
+                <p>Animation et modération de serveurs Discord.</p>
+              </li>
+              <li class="mini-card reveal">
+                <h4 class="mini-card__title">Curiosité</h4>
+                <p>Veille constante, envie d'apprendre chaque nouvelle techno.</p>
+              </li>
+            </ul>
           </div>
         </div>
-      </div>
-    </article>
+      </section>
 
-    <!-- FOOTER -->
-    <footer>
-      <div class="container-footer">
-        <p>2026 © Developed with love by Thibaut Julien</p>
+      <!-- ===================== COMPÉTENCES ===================== -->
+      <section id="skills" class="skills container" aria-labelledby="skills-title">
+        <div class="split-head reveal">
+          <div class="section-head">
+            <span class="eyebrow">// ARSENAL</span>
+            <h2 id="skills-title" class="section-title">Mes outils du quotidien.</h2>
+          </div>
+          <p class="skills__lead">Du logo au serveur : chaque compétence sert un même but, livrer un produit complet.</p>
+        </div>
+
+        <ul class="grid-skills" data-stagger>
+          <li class="reveal">
+            <article class="skill-card">
+              <div class="skill-card__head">
+                <h3 class="skill-card__title">Design</h3>
+                <span class="skill-card__num">01</span>
+              </div>
+              <ul class="tag-list">
+                <li class="tag">Identité visuelle</li>
+                <li class="tag">Web design</li>
+                <li class="tag">UI / UX</li>
+                <li class="tag">Logos &amp; icônes</li>
+              </ul>
+            </article>
+          </li>
+          <li class="reveal">
+            <article class="skill-card">
+              <div class="skill-card__head">
+                <h3 class="skill-card__title">Front-end</h3>
+                <span class="skill-card__num">02</span>
+              </div>
+              <ul class="tag-list">
+                <li class="tag">Angular</li>
+                <li class="tag">React</li>
+                <li class="tag">TypeScript</li>
+                <li class="tag">Tailwind CSS</li>
+                <li class="tag">HTML / CSS</li>
+              </ul>
+            </article>
+          </li>
+          <li class="reveal">
+            <article class="skill-card">
+              <div class="skill-card__head">
+                <h3 class="skill-card__title">Back-end</h3>
+                <span class="skill-card__num">03</span>
+              </div>
+              <ul class="tag-list">
+                <li class="tag">Java</li>
+                <li class="tag">Spring Boot</li>
+                <li class="tag">Node.js</li>
+                <li class="tag">Express</li>
+                <li class="tag">discord.js</li>
+              </ul>
+            </article>
+          </li>
+          <li class="reveal">
+            <article class="skill-card">
+              <div class="skill-card__head">
+                <h3 class="skill-card__title">Données</h3>
+                <span class="skill-card__num">04</span>
+              </div>
+              <ul class="tag-list">
+                <li class="tag">PostgreSQL</li>
+                <li class="tag">SQLite</li>
+                <li class="tag">SQL</li>
+                <li class="tag">Merise</li>
+                <li class="tag">JDBC</li>
+              </ul>
+            </article>
+          </li>
+          <li class="reveal">
+            <article class="skill-card">
+              <div class="skill-card__head">
+                <h3 class="skill-card__title">DevOps</h3>
+                <span class="skill-card__num">05</span>
+              </div>
+              <ul class="tag-list">
+                <li class="tag">Git</li>
+                <li class="tag">GitHub Actions</li>
+                <li class="tag">Nginx</li>
+                <li class="tag">PM2</li>
+                <li class="tag">VPS OVH</li>
+              </ul>
+            </article>
+          </li>
+        </ul>
+      </section>
+
+      <!-- ===================== PROJETS ===================== -->
+      <section id="projects" class="projects container" aria-labelledby="projects-title">
+        <div class="split-head reveal">
+          <div class="section-head">
+            <span class="eyebrow">// PROJETS</span>
+            <h2 id="projects-title" class="section-title">Ce que j'ai construit.</h2>
+          </div>
+          <div class="filters" role="group" aria-label="Filtrer les projets par catégorie">
+            <button class="chip" type="button" data-filter="all" aria-pressed="true">Tous</button>
+            <button class="chip" type="button" data-filter="web" aria-pressed="false">Web</button>
+            <button class="chip" type="button" data-filter="game" aria-pressed="false">Jeux</button>
+            <button class="chip" type="button" data-filter="design" aria-pressed="false">Design</button>
+          </div>
+        </div>
+
+        <!-- Cartes générées par assets/js/main.js à partir de assets/js/projects.js -->
+        <ul class="grid-projects" id="project-grid" data-stagger aria-live="polite"></ul>
+        <noscript>
+          <p class="projects__empty">
+            Activez JavaScript pour afficher la liste des projets, ou consultez l'étude de cas
+            <a href="projects/ouftivalet.html">Oufti Valet</a>.
+          </p>
+        </noscript>
+      </section>
+
+      <!-- ===================== CONTACT ===================== -->
+      <section id="contact" class="contact container" aria-labelledby="contact-title">
+        <div class="contact__panel reveal">
+          <div class="contact__content">
+            <span class="eyebrow">// CONTACT</span>
+            <h2 id="contact-title" class="contact__title">Un projet en tête ?<br />Parlons-en.</h2>
+            <p class="contact__lead">
+              Site vitrine, identité visuelle, bot Discord ou application web : je réponds à toutes les demandes
+              d'information et de devis.
+            </p>
+            <a
+              class="btn contact__mail"
+              href="mailto:thbtjulien21@gmail.com?subject=Demande%20information%20-%20Thibaut%20JULIEN"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>
+              thbtjulien21@gmail.com
+            </a>
+            <ul class="socials" aria-label="Réseaux">
+              <li><a class="social-link" href="https://github.com/Senlwoh" target="_blank" rel="noopener noreferrer">GitHub<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" /></svg><span class="sr-only"> (nouvel onglet)</span></a></li>
+              <li><a class="social-link" href="https://www.behance.net/thibautjulien2" target="_blank" rel="noopener noreferrer">Behance<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" /></svg><span class="sr-only"> (nouvel onglet)</span></a></li>
+              <li><a class="social-link" href="https://discord.gg/aU6FvMbVsR" target="_blank" rel="noopener noreferrer">Discord<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" /></svg><span class="sr-only"> (nouvel onglet)</span></a></li>
+              <li><a class="social-link" href="https://www.twitch.tv/howlnes" target="_blank" rel="noopener noreferrer">Twitch<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" /></svg><span class="sr-only"> (nouvel onglet)</span></a></li>
+            </ul>
+          </div>
+
+          <!-- Formulaire envoyé via Formspree (voir FORMSPREE_ENDPOINT dans assets/js/main.js) -->
+          <form class="contact__form" id="contact-form" novalidate aria-label="Formulaire de contact">
+            <div class="field">
+              <label for="cf-name">Nom</label>
+              <input id="cf-name" name="name" type="text" placeholder="Votre nom" autocomplete="name" required aria-describedby="cf-name-error" />
+              <p class="field__error" id="cf-name-error"></p>
+            </div>
+            <div class="field">
+              <label for="cf-email">E-mail</label>
+              <input id="cf-email" name="email" type="email" placeholder="vous@exemple.be" autocomplete="email" required aria-describedby="cf-email-error" />
+              <p class="field__error" id="cf-email-error"></p>
+            </div>
+            <div class="field">
+              <label for="cf-message">Votre projet</label>
+              <textarea id="cf-message" name="message" rows="4" placeholder="Quelques mots sur votre idée…" required minlength="10" aria-describedby="cf-message-error"></textarea>
+              <p class="field__error" id="cf-message-error"></p>
+            </div>
+            <!-- Champ piège anti-spam reconnu par Formspree : laissé vide par les humains -->
+            <div class="hp" aria-hidden="true">
+              <label for="cf-gotcha">Ne pas remplir</label>
+              <input id="cf-gotcha" type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
+            </div>
+            <button class="btn btn--primary contact__submit" type="submit">Envoyer le message</button>
+            <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================== FOOTER ===================== -->
+    <footer class="site-footer">
+      <div class="site-footer__inner container">
+        <p>© <span id="year">2026</span> Thibaut Julien — Designé &amp; développé avec soin.</p>
+        <span class="site-footer__domain">thibautjulien.be</span>
       </div>
     </footer>
+
+    <!-- ===================== FENÊTRE DE DÉTAILS PROJET ===================== -->
+    <!-- Remplie dynamiquement par assets/js/main.js -->
+    <dialog class="project-dialog" id="project-dialog" aria-labelledby="dialog-title">
+      <div class="dialog__media">
+        <div id="dialog-shot"></div>
+        <span class="status" id="dialog-status"></span>
+        <button class="btn dialog__close" type="button" id="dialog-close" aria-label="Fermer les détails du projet">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <div class="dialog__thumbs" id="dialog-thumbs" role="group" aria-label="Choisir une capture"></div>
+
+      <div class="dialog__body">
+        <div class="dialog__head">
+          <h3 class="dialog__title" id="dialog-title"></h3>
+          <span class="dialog__kind" id="dialog-kind"></span>
+        </div>
+        <p class="dialog__long" id="dialog-long"></p>
+
+        <div class="dialog__cols">
+          <div class="dialog__features">
+            <h4 class="dialog__label">// Fonctionnalités</h4>
+            <ul class="feature-list" id="dialog-features"></ul>
+          </div>
+          <div class="dialog__aside">
+            <div class="dialog__group">
+              <h4 class="dialog__label">// Stack</h4>
+              <ul class="tag-list" id="dialog-stack"></ul>
+            </div>
+            <div class="dialog__group">
+              <h4 class="dialog__label">// Mon rôle</h4>
+              <p class="dialog__value" id="dialog-role"></p>
+            </div>
+            <div class="dialog__group">
+              <h4 class="dialog__label">// Accès</h4>
+              <p class="dialog__value" id="dialog-access"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="dialog__actions">
+          <a class="btn btn--primary" id="dialog-link" href="#" hidden>
+            <span id="dialog-link-label"></span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </a>
+          <a class="btn btn--ghost" id="dialog-ask" href="#contact">Une question sur ce projet ?</a>
+        </div>
+      </div>
+    </dialog>
   </body>
 </html>

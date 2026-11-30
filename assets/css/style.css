@@ -116,11 +116,13 @@ img {
 h1,
 h2,
 h3,
+h4,
 p {
   margin: 0;
 }
 
-ul {
+ul,
+ol {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -300,7 +302,7 @@ textarea {
   border-radius: var(--r-lg);
   padding: 18px;
 }
-.mini-card h3 {
+.mini-card__title {
   font-size: 16px;
   font-weight: 600;
 }
@@ -618,6 +620,7 @@ textarea {
 }
 
 .about__skills-label {
+  font-weight: 400;
   font-family: var(--f-mono);
   font-size: 13px;
   color: var(--c-text-muted);
@@ -1213,6 +1216,7 @@ textarea {
 }
 
 .dialog__label {
+  font-weight: 400;
   font-family: var(--f-mono);
   font-size: 13px;
   color: var(--c-text-muted);
