@@ -11,7 +11,7 @@
  *   7. Formulaire de contact (Formspree)
  *   8. Initialisation
  */
-import { projects, filters, coverColors } from "./projects.js?v=4";
+import { projects, filters, coverColors } from "./projects.js?v=5";
 
 /* 1. Configuration --------------------------------------------------------- */
 
@@ -187,10 +187,15 @@ function showShot(index) {
   const images = activeProject.images ?? [];
 
   if (images.length === 0) {
+    // Projet privé : on le dit clairement plutôt que d'annoncer des captures
+    const text = activeProject.private ? "Projet privé — démo sur demande" : "Capture à venir";
+    const label = activeProject.private
+      ? `${activeProject.title} est un projet privé : démonstration possible sur demande`
+      : `Capture de ${activeProject.title} à venir`;
     dlg.shot.replaceChildren(
-      el("div", { class: "shot-placeholder", role: "img", "aria-label": `Capture de ${activeProject.title} à venir` }, [
+      el("div", { class: "shot-placeholder", role: "img", "aria-label": label }, [
         el("span", { class: "mono-letter", "aria-hidden": "true", text: activeProject.mono }),
-        el("span", { class: "shot-placeholder__label", "aria-hidden": "true", text: "[ Capture à venir ]" }),
+        el("span", { class: "shot-placeholder__label", "aria-hidden": "true", text: `[ ${text} ]` }),
       ])
     );
     return;

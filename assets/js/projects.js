@@ -21,6 +21,8 @@
  *  - link       lien du projet ("" si aucun — le bouton est alors masqué)
  *  - linkLabel  texte du bouton de lien
  *  - github     lien du dépôt GitHub public ("" si privé — le bouton est alors masqué)
+ *  - private    true pour un projet privé : sans captures, la fenêtre affiche
+ *               « Projet privé — démo sur demande » au lieu de « Capture à venir »
  *  - images     captures : [{ src, alt, width?, height? }]. Tableau vide => emplacement « Capture à venir ».
  */
 export const projects = [
@@ -74,14 +76,13 @@ export const projects = [
     ],
     stack: ["React", "Vite", "Node.js", "Express", "PostgreSQL"],
     role: "Développement full-stack et livraison",
-    access: "Projet client — code et accès privés",
+    access: "Projet client privé — démonstration possible sur demande",
     link: "",
     linkLabel: "",
     github: "",
-    images: [
-      { src: "assets/img/projects/miroir/miroir-1.jpg", alt: "Écran de connexion du panel Game Master de Miroir Maudit : code du site et mot de passe", width: 1600, height: 900 },
-      { src: "assets/img/projects/miroir/miroir-2.jpg", alt: "Tablette joueur : écran d'accès par code de l'escape game « Les Reliques Oubliées »", width: 1600, height: 900 },
-    ],
+    // Projet client privé : pas de captures publiques, démonstration possible sur demande
+    private: true,
+    images: [],
   },
   {
     id: "oufti",
