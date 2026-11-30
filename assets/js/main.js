@@ -293,9 +293,215 @@ function setupDialog() {
 
     if (goToContactOnClose) {
       $("#contact").scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth" });
-      $("#cf-message").focus({ preventScroll: true });
+      $("#cf-name").focus({ preventScroll: true });
     } else {
       lastTrigger?.focus({ preventScroll: true });
     }
   });
 }
+
+/* 5. Navigation : menu burger + lien actif --------------------------------- */
+
+function setupMobileMenu() {
+  const toggle = $(".nav__toggle");
+  const menu = $("#nav-menu");
+  const desktop = window.matchMedia("(min-width: 761px)");
+
+  const setOpen = (open) => {
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Fermer le menu" : "Ouvrir le menu");
+    menu.classList.toggle("is-open", open);
+  };
+
+  toggle.addEventListener("click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"));
+
+  // Ferme le menu après un clic sur un lien
+  menu.addEventListener("click", (event) => {
+    if (event.target.closest("a")) setOpen(false);
+  });
+
+  // Échap ferme le menu et rend le focus au bouton
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+
+  // Repasse en mode bureau : on réinitialise
+  desktop.addEventListener("change", () => setOpen(false));
+}
+
+/** Met en surbrillance le lien de la nav correspondant à la section visible. */
+function setupActiveLink() {
+  if (!("IntersectionObserver" in window)) return;
+
+  const links = new Map(
+    [...document.querySelectorAll(".nav__link")].map((link) => [link.getAttribute("href").slice(1), link])
+  );
+  const sections = ["top", "about", "skills", "projects", "contact"].map((id) => document.getElementById(id));
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        for (const [id, link] of links) {
+          const active = id === entry.target.id;
+          link.classList.toggle("is-active", active);
+          if (active) link.setAttribute("aria-current", "location");
+          else link.removeAttribute("aria-current");
+        }
+      }
+    },
+    // Une section est « active » quand elle traverse le milieu de l'écran
+    { rootMargin: "-45% 0px -50% 0px" }
+  );
+  sections.forEach((section) => section && observer.observe(section));
+}
+
+/* 6. Apparition au défilement ---------------------------------------------- */
+
+/*
+ * Les éléments .reveal sont masqués en CSS (uniquement si JS est actif),
+ * puis reçoivent .is-visible quand ils entrent à l'écran.
+ * IntersectionObserver fonctionne sur tous les navigateurs récents, Firefox compris.
+ */
+const revealObserver =
+  "IntersectionObserver" in window
+    ? new IntersectionObserver(
+        (entries, observer) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        },
+        { threshold: 0.1, rootMargin: "0px 0px -6% 0px" }
+      )
+    : null;
+
+function observeReveals(root = document) {
+  // Décalage progressif entre les enfants d'une même grille [data-stagger]
+  const groups = [...root.querySelectorAll("[data-stagger]")];
+  if (root instanceof Element && root.matches("[data-stagger]")) groups.push(root);
+  for (const group of groups) {
+    [...group.children].forEach((child, i) => {
+      child.style.setProperty("--reveal-delay", `${Math.min(i * STAGGER_STEP, STAGGER_MAX)}s`);
+    });
+  }
+
+  const items = root.querySelectorAll(".reveal:not(.is-visible)");
+  if (!revealObserver || reducedMotion.matches) {
+    items.forEach((item) => item.classList.add("is-visible"));
+    return;
+  }
+  items.forEach((item) => revealObserver.observe(item));
+}
+
+/* 7. Formulaire de contact (Formspree) ------------------------------------- */
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/** Règles de validation : chaque fonction renvoie un message d'erreur, ou "" si c'est valide. */
+const VALIDATORS = {
+  name: (value) => (value.trim() ? "" : "Indiquez votre nom."),
+  email: (value) => {
+    if (!value.trim()) return "Indiquez votre adresse e-mail.";
+    return EMAIL_PATTERN.test(value.trim()) ? "" : "Cette adresse e-mail ne semble pas valide.";
+  },
+  message: (value) =>
+    value.trim().length >= 10 ? "" : "Décrivez votre projet en quelques mots (10 caractères minimum).",
+};
+
+function setupContactForm() {
+  const form = $("#contact-form");
+  const status = $("#form-status");
+  const submit = form.querySelector('[type="submit"]');
+  const submitLabel = submit.textContent;
+
+  const setStatus = (message, type) => {
+    status.textContent = message;
+    status.classList.toggle("is-success", type === "success");
+    status.classList.toggle("is-error", type === "error");
+  };
+
+  /** Valide un champ, affiche ou retire son message d'erreur. */
+  const validateField = (input) => {
+    const error = VALIDATORS[input.name]?.(input.value) ?? "";
+    input.setAttribute("aria-invalid", String(Boolean(error)));
+    document.getElementById(`${input.id}-error`).textContent = error;
+    return !error;
+  };
+
+  const inputs = Object.keys(VALIDATORS).map((name) => form.elements[name]);
+
+  for (const input of inputs) {
+    // Valide en quittant le champ (s'il a été rempli), puis en direct une fois en erreur
+    input.addEventListener("blur", () => input.value && validateField(input));
+    input.addEventListener("input", () => {
+      if (input.getAttribute("aria-invalid") === "true") validateField(input);
+    });
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    setStatus("", null);
+
+    const invalid = inputs.filter((input) => !validateField(input));
+    if (invalid.length) {
+      setStatus("Merci de corriger les champs indiqués.", "error");
+      invalid[0].focus();
+      return;
+    }
+
+    if (FORMSPREE_ENDPOINT.includes("VOTRE_ID")) {
+      setStatus(
+        `Le formulaire n'est pas encore configuré. Écrivez-moi directement à ${CONTACT_EMAIL}.`,
+        "error"
+      );
+      return;
+    }
+
+    submit.disabled = true;
+    submit.textContent = "Envoi en cours…";
+
+    try {
+      const response = await fetch(FORMSPREE_ENDPOINT, {
+        method: "POST",
+        body: new FormData(form),
+        headers: { Accept: "application/json" },
+      });
+
+      if (response.ok) {
+        form.reset();
+        inputs.forEach((input) => input.removeAttribute("aria-invalid"));
+        setStatus("Merci ! Votre message est bien parti, je vous réponds au plus vite.", "success");
+      } else {
+        const data = await response.json().catch(() => ({}));
+        const detail = data.errors?.map((e) => e.message).join(" ") || "";
+        setStatus(
+          `L'envoi a échoué${detail ? ` (${detail})` : ""}. Réessayez ou écrivez-moi à ${CONTACT_EMAIL}.`,
+          "error"
+        );
+      }
+    } catch {
+      setStatus(`Impossible de joindre le serveur. Vérifiez votre connexion ou écrivez-moi à ${CONTACT_EMAIL}.`, "error");
+    } finally {
+      submit.disabled = false;
+      submit.textContent = submitLabel;
+    }
+  });
+}
+
+/* 8. Initialisation -------------------------------------------------------- */
+
+// Année courante dans le footer
+$("#year").textContent = String(new Date().getFullYear());
+
+renderFilters();
+renderProjects();
+setupDialog();
+setupMobileMenu();
+setupActiveLink();
+observeReveals();
+setupContactForm();
