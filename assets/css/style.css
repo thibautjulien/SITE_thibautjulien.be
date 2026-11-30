@@ -107,6 +107,16 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Le halo de la fiche déborde en tournant : on coupe le débordement horizontal
+   sur <main> (pleine largeur), sans toucher au header sticky. */
+main {
+  display: block;
+  overflow-x: clip;
+}
+main:focus {
+  outline: none;
+}
+
 img {
   display: block;
   max-width: 100%;
