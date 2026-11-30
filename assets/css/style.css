@@ -513,13 +513,15 @@ textarea {
   gap: 18px;
 }
 
+/* La photo est un portrait rond, posé sur un fond de la même couleur que --c-bg :
+   on l'affiche en entier (contain) au centre du cadre, sans zoom. */
 .profile__photo {
   width: 100%;
   aspect-ratio: 4 / 4.2;
-  object-fit: cover;
-  object-position: 50% 30%;
+  object-fit: contain;
+  padding: 18px;
   border-radius: var(--r-lg);
-  background: var(--c-stripe-a);
+  background: var(--c-bg);
 }
 
 .profile__head {
