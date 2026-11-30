@@ -152,3 +152,150 @@ function renderProjects() {
   grid.replaceChildren(...items);
   observeReveals(grid);
 }
+
+/* 4. Fenêtre de détails (<dialog>) ----------------------------------------- */
+
+const dialog = $("#project-dialog");
+const dlg = {
+  shot: $("#dialog-shot"),
+  thumbs: $("#dialog-thumbs"),
+  status: $("#dialog-status"),
+  title: $("#dialog-title"),
+  kind: $("#dialog-kind"),
+  long: $("#dialog-long"),
+  features: $("#dialog-features"),
+  stack: $("#dialog-stack"),
+  role: $("#dialog-role"),
+  access: $("#dialog-access"),
+  link: $("#dialog-link"),
+  linkLabel: $("#dialog-link-label"),
+  ask: $("#dialog-ask"),
+  close: $("#dialog-close"),
+};
+
+let lastTrigger = null; // carte qui a ouvert la fenêtre (pour y rendre le focus)
+let goToContactOnClose = false;
+let activeProject = null;
+
+/** Affiche la capture n° index (ou l'emplacement « Capture à venir »). */
+function showShot(index) {
+  const images = activeProject.images ?? [];
+
+  if (images.length === 0) {
+    dlg.shot.replaceChildren(
+      el("div", { class: "shot-placeholder", role: "img", "aria-label": `Capture de ${activeProject.title} à venir` }, [
+        el("span", { class: "mono-letter", "aria-hidden": "true", text: activeProject.mono }),
+        el("span", { class: "shot-placeholder__label", "aria-hidden": "true", text: "[ Capture à venir ]" }),
+      ])
+    );
+    return;
+  }
+
+  const image = images[index];
+  dlg.shot.replaceChildren(
+    el("img", {
+      class: "dialog__shot",
+      src: image.src,
+      alt: image.alt,
+      loading: "lazy",
+      decoding: "async",
+      width: "1600",
+      height: "800",
+    })
+  );
+
+  for (const [i, thumb] of [...dlg.thumbs.children].entries()) {
+    thumb.setAttribute("aria-current", String(i === index));
+  }
+}
+
+function renderThumbs(images) {
+  // Pas de miniatures s'il n'y a qu'une seule capture (ou aucune)
+  if (images.length < 2) {
+    dlg.thumbs.replaceChildren();
+    return;
+  }
+  const thumbs = images.map((image, i) => {
+    const button = el(
+      "button",
+      {
+        class: "thumb",
+        type: "button",
+        "aria-label": `Afficher la capture ${i + 1} sur ${images.length}`,
+        "aria-current": String(i === 0),
+      },
+      el("img", { src: image.src, alt: "", loading: "lazy", decoding: "async", width: "160", height: "100" })
+    );
+    button.addEventListener("click", () => showShot(i));
+    return button;
+  });
+  dlg.thumbs.replaceChildren(...thumbs);
+}
+
+function openProject(project, trigger) {
+  activeProject = project;
+  lastTrigger = trigger;
+  goToContactOnClose = false;
+
+  dlg.status.textContent = project.status;
+  dlg.title.textContent = project.title;
+  dlg.kind.textContent = project.kind;
+  dlg.long.textContent = project.long;
+  dlg.role.textContent = project.role;
+  dlg.access.textContent = project.access;
+  dlg.features.replaceChildren(...project.features.map((f) => el("li", { text: f })));
+  dlg.stack.replaceChildren(...project.stack.map((s) => el("li", { class: "tag", text: s })));
+
+  // Bouton de lien : seulement si le projet en a un
+  if (project.link) {
+    dlg.link.hidden = false;
+    dlg.link.href = project.link;
+    dlg.linkLabel.textContent = project.linkLabel || "Voir le projet";
+    if (isExternal(project.link)) {
+      dlg.link.target = "_blank";
+      dlg.link.rel = "noopener noreferrer";
+    } else {
+      dlg.link.removeAttribute("target");
+      dlg.link.removeAttribute("rel");
+    }
+  } else {
+    dlg.link.hidden = true;
+    dlg.link.removeAttribute("href");
+  }
+
+  renderThumbs(project.images ?? []);
+  showShot(0);
+
+  dialog.showModal();
+  dialog.scrollTop = 0;
+  document.documentElement.classList.add("is-locked"); // bloque le défilement de la page
+  dlg.close.focus();
+}
+
+function setupDialog() {
+  dlg.close.addEventListener("click", () => dialog.close());
+
+  // Clic sur le fond : la cible est alors le <dialog> lui-même (son contenu le remplit entièrement)
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+
+  // « Une question sur ce projet ? » : ferme puis descend jusqu'au contact
+  dlg.ask.addEventListener("click", (event) => {
+    event.preventDefault();
+    goToContactOnClose = true;
+    dialog.close();
+  });
+
+  // Échap est géré nativement par <dialog> et déclenche aussi « close »
+  dialog.addEventListener("close", () => {
+    document.documentElement.classList.remove("is-locked");
+
+    if (goToContactOnClose) {
+      $("#contact").scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth" });
+      $("#cf-message").focus({ preventScroll: true });
+    } else {
+      lastTrigger?.focus({ preventScroll: true });
+    }
+  });
+}
