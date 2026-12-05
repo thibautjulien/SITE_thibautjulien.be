@@ -24,6 +24,11 @@
  *  - private    true pour un projet privé : sans captures, la fenêtre affiche
  *               « Projet privé — démo sur demande » au lieu de « Capture à venir »
  *  - images     captures : [{ src, alt, width?, height? }]. Tableau vide => emplacement « Capture à venir ».
+ *  - compare    (facultatif) curseur « Du croquis au code » dans la fenêtre de détails :
+ *               { before: { src, alt, label }, after: { src, alt, label }, note? }
+ *               ex. before = maquette, label « Maquette » ; after = capture du site, label « Site intégré ».
+ *               Les deux images doivent avoir le même cadrage (idéalement 1600 × 900).
+ *               Sans ce champ, rien ne s'affiche.
  */
 export const projects = [
   {

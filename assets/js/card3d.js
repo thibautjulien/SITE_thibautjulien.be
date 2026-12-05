@@ -14,6 +14,12 @@
  *     lâchée, elle termine son tour et revient de face en oscillant ;
  *   - clic : la carte fait un tour complet, avec des étincelles.
  *
+ * Cycle : le logo TJ en relief s'assemble d'abord ; 15 s plus tard il tourbillonne de plus
+ * en plus vite et se transforme d'un coup en carte (étincelles, onde de choc, halo) ;
+ * la carte se pose, reste 15 s, tourbillonne à son tour et redevient le logo.
+ * Le chrono est en pause tant qu'on survole ou qu'on tient l'objet ; un clic sur le logo
+ * déclenche la transformation tout de suite.
+ *
  * Three.js (assets/vendor) n'est chargé que si la 3D est possible.
  */
 
@@ -28,6 +34,13 @@ const DEPTH = 6;
 const FOV = 30;
 
 const TAU = Math.PI * 2;
+
+/** Cycle logo ↔ carte (secondes) : temps d'affichage de chaque face, montée du tourbillon. */
+const LOGO_HOLD = 15;
+const CARD_HOLD = 15;
+const WHIRL_TIME = 1.8;
+/** Épaisseur du logo en relief (unités du tracé, 120 de large). */
+const LOGO_DEPTH = 18;
 
 /** Logo TJ : tracé de assets/img/logo-tj.svg (viewBox 0 0 120 124). */
 const LOGO_W = 120;
@@ -376,6 +389,51 @@ const SPARK_FRAGMENT = /* glsl */ `
   }
 `;
 
+/* Logo en relief ------------------------------------------------------------- */
+
+/** Découpe LOGO_PATH (M, L, Q, Z) en formes Three.js, centrées, axe y vers le haut. */
+function logoShapes(THREE) {
+  const shapes = [];
+  const fx = (x) => x - LOGO_W / 2;
+  const fy = (y) => LOGO_H / 2 - y;
+  let shape;
+  for (const [, cmd, args] of LOGO_PATH.matchAll(/([MLQZ])([^MLQZ]*)/g)) {
+    const n = args.trim() ? args.trim().split(/[\s,]+/).map(Number) : [];
+    if (cmd === "M") {
+      shape = new THREE.Shape();
+      shapes.push(shape);
+      shape.moveTo(fx(n[0]), fy(n[1]));
+    } else if (cmd === "L") shape.lineTo(fx(n[0]), fy(n[1]));
+    else if (cmd === "Q") shape.quadraticCurveTo(fx(n[0]), fy(n[1]), fx(n[2]), fy(n[3]));
+    else shape.closePath();
+  }
+  return shapes;
+}
+
+/**
+ * Petit « studio photo » (boîtes à lumière dans une pièce sombre) dont on tire une carte
+ * d'environnement : c'est ce qui donne au logo ses reflets dorés quand il tourne.
+ */
+function studioScene(THREE) {
+  const scene = new THREE.Scene();
+  scene.add(
+    new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), new THREE.MeshBasicMaterial({ color: 0x14110d, side: THREE.BackSide }))
+  );
+  const panel = (color, intensity, w, h, x, y, z) => {
+    const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(intensity), side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    mesh.position.set(x, y, z);
+    mesh.lookAt(0, 0, 0);
+    scene.add(mesh);
+  };
+  panel(0xfff4e0, 1.1, 8, 6, 0, -0.5, 4.8); // face : grande lumière douce
+  panel(0xffffff, 5, 3.5, 2, -2.6, 3, 3.6); // boîte à lumière en haut à gauche
+  panel(0xffe3a3, 2.5, 1, 6, 4, -0.5, 2.5); // bande chaude à droite
+  panel(0xf2b544, 2, 4, 3, 0, 1.5, -4.6); // contre-jour
+  panel(0xffffff, 1.2, 9, 1.2, 0, 4.8, 0); // plafond
+  return scene;
+}
+
 /* Ressort amorti (une dimension) ---------------------------------------------- */
 
 function spring(value, velocity, target, stiffness, damping, dt) {
@@ -438,6 +496,10 @@ export async function initCard3D() {
   const cardGroup = new THREE.Group();
   pivot.add(cardGroup);
   scene.add(pivot);
+  // Dans cardGroup (mêmes mouvements) : la carte et le logo, un seul visible à la fois.
+  const cardBody = new THREE.Group();
+  const logo = new THREE.Group();
+  cardGroup.add(cardBody, logo);
 
   const frontMat = new THREE.ShaderMaterial({
     vertexShader: FACE_VERTEX,
@@ -479,7 +541,7 @@ export async function initCard3D() {
     // Nettoyage de la version précédente
     for (const mesh of [front, back, edge]) {
       if (!mesh) continue;
-      cardGroup.remove(mesh);
+      cardBody.remove(mesh);
       mesh.geometry.dispose();
     }
     frontMat.uniforms.map.value?.dispose();
@@ -533,7 +595,112 @@ export async function initCard3D() {
     back = new THREE.Mesh(backGeo, backMat);
     // Groupe 0 = couvercles (cachés derrière les faces texturées), groupe 1 = tranche
     edge = new THREE.Mesh(edgeGeo, [hiddenMat, edgeMat]);
-    cardGroup.add(edge, front, back);
+    cardBody.add(edge, front, back);
+    fitLogo();
+  }
+
+  /* Logo TJ en relief : les deux bandes du monogramme, extrudées et biseautées */
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const studio = studioScene(THREE);
+  const envMap = pmrem.fromScene(studio, 0.035).texture;
+  pmrem.dispose();
+  studio.traverse((o) => {
+    o.geometry?.dispose();
+    o.material?.dispose();
+  });
+
+  const gold = new THREE.Color(colors.accent);
+  const makeLogoMats = () => [
+    // Faces avant/arrière
+    new THREE.MeshStandardMaterial({ color: gold, metalness: 0.7, roughness: 0.3, envMap, transparent: true }),
+    // Tranches et biseaux, un ton plus profond
+    new THREE.MeshStandardMaterial({
+      color: gold.clone().multiplyScalar(0.7),
+      metalness: 0.85,
+      roughness: 0.34,
+      envMap,
+      transparent: true,
+    }),
+  ];
+  const extrudeLogo = (shape) => {
+    const g = new THREE.ExtrudeGeometry(shape, {
+      depth: LOGO_DEPTH,
+      bevelEnabled: true,
+      bevelThickness: 2.4,
+      bevelSize: 1.3,
+      bevelSegments: 4,
+      curveSegments: 10,
+    });
+    g.translate(0, 0, -LOGO_DEPTH / 2);
+    return g;
+  };
+  const [shapeA, shapeB] = logoShapes(THREE);
+  const logoA = new THREE.Mesh(extrudeLogo(shapeA), makeLogoMats());
+  const logoB = new THREE.Mesh(extrudeLogo(shapeB), makeLogoMats());
+  logo.add(logoA, logoB);
+
+  const keyLight = new THREE.DirectionalLight(0xffffff, 1.4);
+  keyLight.position.set(-1, 1.4, 2);
+  scene.add(keyLight, new THREE.AmbientLight(0xffffff, 0.3));
+
+  let logoW = 0, logoH = 0;
+  function fitLogo() {
+    const k = Math.min((cardW * 0.62) / LOGO_W, (cardH * 0.52) / LOGO_H);
+    logo.scale.setScalar(k);
+    logoW = LOGO_W * k;
+    logoH = LOGO_H * k;
+  }
+
+  /** Entrée du logo : les deux bandes arrivent en tournoyant de deux côtés et s'emboîtent. */
+  const INTRO_TIME = 1.25;
+  const easeOut = (u) => 1 - Math.pow(1 - Math.min(1, Math.max(0, u)), 3);
+  function introPose(t) {
+    const a = easeOut(t / 0.95);
+    const b = easeOut((t - 0.18) / 0.95);
+    logoA.position.set(-46 * (1 - a), 74 * (1 - a), 70 * (1 - a));
+    logoA.rotation.set(0.7 * (1 - a), -1.1 * (1 - a), -0.3 * (1 - a));
+    logoB.position.set(46 * (1 - b), -74 * (1 - b), 70 * (1 - b));
+    logoB.rotation.set(-0.7 * (1 - b), 1.1 * (1 - b), 0.3 * (1 - b));
+    for (const m of logoA.material) m.opacity = Math.min(1, a * 2.5);
+    for (const m of logoB.material) m.opacity = Math.min(1, b * 2.5);
+  }
+
+  /**
+   * Logo vivant : les deux bandes flottent chacune à leur rythme (ondulations décalées),
+   * s'écartent au survol (comme le logo du header) et suivent le pointeur avec une
+   * parallaxe différente. Pendant le tourbillon elles se séparent, puis se ré-emboîtent
+   * d'un coup sec (ressort peu amorti).
+   */
+  const live = { amount: 0, sep: 0, vsep: 0 };
+  function livePose(t, dt, sepTarget) {
+    live.amount = Math.min(1, live.amount + dt); // fondu depuis la pose de l'intro
+    [live.sep, live.vsep] = spring(live.sep, live.vsep, sepTarget, 140, 9, dt);
+    const w = live.amount;
+    const sep = live.sep;
+    const px = pointer.nx * s.hover;
+    const py = pointer.ny * s.hover;
+    // Bande A (barre du T + J) : en haut à gauche, devant
+    logoA.position.set(
+      w * (Math.sin(t * 1.3) * 2.2 - sep * 5 + px * 3),
+      w * (Math.sin(t * 1.7 + 1) * 3 + sep * 6 - py * 3),
+      w * (Math.sin(t * 1.1) * 5 + sep * 12 + 4)
+    );
+    logoA.rotation.set(
+      w * (Math.sin(t * 1.2 + 0.5) * 0.07 + py * 0.06),
+      w * (Math.sin(t * 0.9 + 2) * 0.09 + px * 0.08),
+      w * (Math.sin(t * 1.4) * 0.025 - sep * 0.04)
+    );
+    // Bande B (fût du T + base) : en bas à droite, derrière, en contretemps
+    logoB.position.set(
+      w * (Math.sin(t * 1.15 + 2.4) * 2.2 + sep * 5 - px * 2),
+      w * (Math.sin(t * 1.55 + 3.6) * 3 - sep * 6 + py * 2),
+      w * (Math.sin(t * 0.95 + 3.1) * 5 - sep * 12 - 4)
+    );
+    logoB.rotation.set(
+      w * (Math.sin(t * 1.05 + 3.2) * 0.07 - py * 0.04),
+      w * (Math.sin(t * 0.8 + 4.4) * 0.09 - px * 0.05),
+      w * (Math.sin(t * 1.25 + 1.7) * 0.025 + sep * 0.04)
+    );
   }
 
   function layout() {
@@ -558,7 +725,7 @@ export async function initCard3D() {
   }
 
   /* Étincelles */
-  const SPARKS = 140;
+  const SPARKS = 220;
   const sparkGeo = new THREE.BufferGeometry();
   const sPos = new Float32Array(SPARKS * 3);
   const sLife = new Float32Array(SPARKS);
@@ -584,16 +751,18 @@ export async function initCard3D() {
 
   function emitSparks(count, speed = 1) {
     cardGroup.updateMatrixWorld(true);
+    // Pourtour de l'objet affiché (carte, ou boîte du logo)
+    const [w, h] = cycle.showing === "logo" ? [logoW * 0.9, logoH * 0.9] : [cardW, cardH];
     for (let k = 0; k < count; k++) {
       const i = sparkCursor;
       sparkCursor = (sparkCursor + 1) % SPARKS;
-      // Point au hasard sur le pourtour de la carte
-      const t = Math.random() * 2 * (cardW + cardH);
+      // Point au hasard sur le pourtour
+      const t = Math.random() * 2 * (w + h);
       let px, py;
-      if (t < cardW) [px, py] = [t - cardW / 2, -cardH / 2];
-      else if (t < cardW + cardH) [px, py] = [cardW / 2, t - cardW - cardH / 2];
-      else if (t < 2 * cardW + cardH) [px, py] = [t - cardW - cardH - cardW / 2, cardH / 2];
-      else [px, py] = [-cardW / 2, t - 2 * cardW - cardH - cardH / 2];
+      if (t < w) [px, py] = [t - w / 2, -h / 2];
+      else if (t < w + h) [px, py] = [w / 2, t - w - h / 2];
+      else if (t < 2 * w + h) [px, py] = [t - w - h - w / 2, h / 2];
+      else [px, py] = [-w / 2, t - 2 * w - h - h / 2];
       tmp.set(px, py, 0).applyMatrix4(cardGroup.matrixWorld);
       sPos.set([tmp.x, tmp.y, tmp.z], i * 3);
       const out = new THREE.Vector2(px, py).normalize();
@@ -630,6 +799,83 @@ export async function initCard3D() {
     hover: 0,
     turn: 0, // tour cible (multiple de 2π) pour revenir de face
   };
+
+  /*
+   * Cycle : intro (le logo s'assemble) → hold (affiché, chrono en pause au survol)
+   * → whirl (tourbillon de plus en plus rapide ; on échange logo/carte quand l'objet est
+   * vu par la tranche) → settle (décélère jusqu'à se poser de face) → hold → …
+   */
+  const cycle = { showing: "logo", phase: "intro", t: 0, dir: 1, lastCos: 1, target: 0, lambda: 0 };
+  let orbSpin = 0;
+
+  function show(which) {
+    cycle.showing = which;
+    logo.visible = which === "logo";
+    cardBody.visible = which === "card";
+  }
+
+  function startWhirl(dir = Math.random() < 0.5 ? -1 : 1) {
+    if (cycle.phase !== "hold") return;
+    cycle.phase = "whirl";
+    cycle.t = 0;
+    cycle.dir = dir;
+    cycle.lastCos = Math.cos(s.ry);
+  }
+
+  /**
+   * Onde de choc : un calque de la page (hors du canvas, qui la couperait), parti du centre
+   * de l'objet et qui se propage jusqu'aux bords de l'écran, avec un second écho.
+   */
+  function shockwave() {
+    const r = card.getBoundingClientRect();
+    const cx = r.left + r.width / 2 + s.x;
+    const cy = r.top + r.height / 2 - s.y;
+    // Rayon nécessaire pour atteindre le coin d'écran le plus éloigné
+    const reach = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy));
+    const BASE = 200; // diamètre CSS de .shockwave
+    [0, 160].forEach((delay, n) => {
+      const wave = document.createElement("div");
+      wave.className = "shockwave";
+      wave.setAttribute("aria-hidden", "true");
+      wave.style.left = `${cx}px`;
+      wave.style.top = `${cy}px`;
+      document.body.append(wave);
+      wave
+        .animate(
+          [
+            { transform: "translate(-50%, -50%) scale(0.5)", opacity: n ? 0.5 : 1 },
+            { opacity: n ? 0.4 : 0.8, offset: 0.35 },
+            { transform: `translate(-50%, -50%) scale(${((reach * 2.1) / BASE).toFixed(2)})`, opacity: 0 },
+          ],
+          { duration: 1400 + n * 200, delay, easing: "cubic-bezier(0.15, 0.6, 0.35, 1)", fill: "backwards" }
+        )
+        .finished.then(() => wave.remove(), () => wave.remove());
+    });
+  }
+
+  function swap() {
+    show(cycle.showing === "logo" ? "card" : "logo");
+    // Décélération exponentielle calée pour finir pile de face (multiple de 2π)
+    const lambda = 1.7;
+    let target = Math.round((s.ry + s.vry / lambda) / TAU) * TAU;
+    if ((target - s.ry) * cycle.dir < 3) target += cycle.dir * TAU;
+    cycle.target = target;
+    cycle.lambda = s.vry / (target - s.ry);
+    cycle.phase = "settle";
+
+    emitSparks(80, 1.9);
+    shockwave();
+    s.vscale += 4;
+    orb?.animate(
+      [
+        { filter: "blur(40px) brightness(1)" },
+        { filter: "blur(28px) brightness(2.8)", offset: 0.12 },
+        { filter: "blur(40px) brightness(1)" },
+      ],
+      { duration: 1100, easing: "ease-out" }
+    );
+  }
+
   const pointer = { nx: 0, ny: 0, inside: false };
   const drag = { active: false, id: null, startX: 0, startY: 0, dx: 0, dy: 0, rx0: 0, ry0: 0, t0: 0, moved: false };
 
@@ -657,6 +903,8 @@ export async function initCard3D() {
 
   const onDown = (e) => {
     if (e.button !== 0) return;
+    // Pendant le tourbillon et l'atterrissage, l'objet ne se laisse pas attraper
+    if (cycle.phase === "whirl" || cycle.phase === "settle") return;
     const p = pointerToCard(e);
     pointer.nx = p.nx;
     pointer.ny = p.ny;
@@ -686,7 +934,12 @@ export async function initCard3D() {
     if (e.pointerType !== "mouse") pointer.inside = false;
 
     const quick = performance.now() - drag.t0 < 450;
-    if (!drag.moved && quick && e.type === "pointerup") {
+    if (!drag.moved && quick && e.type === "pointerup" && cycle.showing === "logo" && cycle.phase === "hold") {
+      // Clic sur le logo : il se transforme tout de suite en carte
+      startWhirl(pointer.nx >= 0 ? 1 : -1);
+      emitSparks(24, 1);
+      return;
+    } else if (!drag.moved && quick && e.type === "pointerup") {
       // Clic : un tour complet, dans le sens du côté cliqué
       const dir = pointer.nx >= 0 ? 1 : -1;
       s.vry += dir * 15;
@@ -728,6 +981,23 @@ export async function initCard3D() {
     s.hover += ((engaged ? 1 : 0) - s.hover) * Math.min(1, dt * 6);
     profile.classList.toggle("is-engaged", engaged);
 
+    // Cycle logo ↔ carte : entrée du logo, puis chrono d'affichage (en pause pendant qu'on joue avec)
+    if (cycle.phase === "intro") {
+      cycle.t += dt;
+      introPose(cycle.t);
+      if (cycle.t >= 1.08 && cycle.t - dt < 1.08) {
+        s.vscale -= 2.5; // « clic » d'emboîtement
+        emitSparks(26, 0.7);
+      }
+      if (cycle.t >= INTRO_TIME) {
+        cycle.phase = "hold";
+        cycle.t = 0;
+      }
+    } else if (cycle.phase === "hold" && !engaged) {
+      cycle.t += dt;
+      if (cycle.t >= (cycle.showing === "logo" ? LOGO_HOLD : CARD_HOLD)) startWhirl();
+    }
+
     const tiltX = pointer.ny * 0.22 * s.hover;
     const tiltY = pointer.nx * 0.3 * s.hover;
 
@@ -741,16 +1011,42 @@ export async function initCard3D() {
       [s.z, s.vz] = spring(s.z, s.vz, 70, 160, 18, dt);
       [s.scale, s.vscale] = spring(s.scale, s.vscale, 1.02, 220, 16, dt);
     } else {
-      // Ressort peu amorti : la carte finit son tour puis oscille avant de se poser
-      [s.ry, s.vry] = spring(s.ry, s.vry, s.turn + tiltY, 55, 7.5, dt);
+      let scaleTarget = 1;
+      let zTarget = s.hover * 24;
+      if (cycle.phase === "whirl") {
+        // Tourbillon : la vitesse monte en accélérant (courbe cubique)
+        cycle.t += dt;
+        const k = Math.min(1, cycle.t / WHIRL_TIME);
+        s.vry = cycle.dir * (1.5 + 46 * k * k * k);
+        s.ry += s.vry * dt;
+        scaleTarget = 1 - 0.1 * k;
+        zTarget = 40 * k;
+        // Échange quand l'objet passe par la tranche (cos(ry) change de signe) : invisible
+        const c = Math.cos(s.ry);
+        if (k >= 1 && Math.sign(c) !== Math.sign(cycle.lastCos)) swap();
+        cycle.lastCos = c;
+      } else if (cycle.phase === "settle") {
+        // Vitesse proportionnelle au chemin restant : ralentit et s'arrête pile de face
+        const rest = cycle.target - s.ry;
+        s.vry = rest * cycle.lambda;
+        s.ry += s.vry * dt;
+        if (Math.abs(rest) < 0.5) {
+          s.turn = cycle.target; // le ressort habituel termine, avec une petite oscillation
+          cycle.phase = "hold";
+          cycle.t = 0;
+        }
+      } else {
+        // Ressort peu amorti : la carte finit son tour puis oscille avant de se poser
+        [s.ry, s.vry] = spring(s.ry, s.vry, s.turn + tiltY, 55, 7.5, dt);
+      }
       [s.rx, s.vrx] = spring(s.rx, s.vrx, tiltX, 90, 10, dt);
       [s.x, s.vx] = spring(s.x, s.vx, 0, 120, 14, dt);
       [s.y, s.vy] = spring(s.y, s.vy, floatY, 120, 14, dt);
-      [s.z, s.vz] = spring(s.z, s.vz, s.hover * 24, 120, 12, dt);
-      [s.scale, s.vscale] = spring(s.scale, s.vscale, 1, 220, 14, dt);
+      [s.z, s.vz] = spring(s.z, s.vz, zTarget, 120, 12, dt);
+      [s.scale, s.vscale] = spring(s.scale, s.vscale, scaleTarget, 220, 14, dt);
 
       // Remise à zéro des tours complets une fois au repos
-      if (s.turn !== 0 && Math.abs(s.ry - s.turn) < 0.002 && Math.abs(s.vry) < 0.01) {
+      if (cycle.phase === "hold" && s.turn !== 0 && Math.abs(s.ry - s.turn) < 0.002 && Math.abs(s.vry) < 0.01) {
         s.ry -= s.turn;
         s.turn = 0;
       }
@@ -767,12 +1063,23 @@ export async function initCard3D() {
       }
     }
 
+    // Bandes du logo : écartées au survol, et de plus en plus pendant le tourbillon
+    if (cycle.phase !== "intro" && cycle.showing === "logo") {
+      const whirlK = cycle.phase === "whirl" ? Math.min(1, cycle.t / WHIRL_TIME) : 0;
+      livePose(elapsed, dt, s.hover * 0.8 + whirlK * 1.6);
+    }
+
     cardGroup.rotation.set(s.rx, s.ry, floatRot);
     cardGroup.position.set(s.x, s.y, s.z);
     cardGroup.scale.setScalar(s.scale);
 
     // Le halo orange suit (un peu) la carte
-    if (orb) orb.style.translate = `${(s.x * 0.5).toFixed(1)}px ${(-s.y * 0.5).toFixed(1)}px`;
+    if (orb) {
+      orb.style.translate = `${(s.x * 0.5).toFixed(1)}px ${(-s.y * 0.5).toFixed(1)}px`;
+      // Le halo (dégradé conique) est entraîné par la rotation
+      orbSpin += s.vry * dt * 0.12;
+      orb.style.rotate = `${orbSpin.toFixed(3)}rad`;
+    }
 
     const pu = (pointer.nx + 1) / 2;
     const pv = 1 - (pointer.ny + 1) / 2;
@@ -797,6 +1104,8 @@ export async function initCard3D() {
 
   // Mise en place : première image, puis on remplace visuellement la fiche HTML.
   buildCard();
+  show("logo");
+  introPose(0);
   profile.insertBefore(canvas, card);
   layout();
   renderer.render(scene, camera);

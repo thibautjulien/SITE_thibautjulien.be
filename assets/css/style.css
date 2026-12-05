@@ -15,7 +15,8 @@
     12. Fenêtre de détails (<dialog>)
     13. Animations (chargement, continues, défilement)
     14. Responsive
-    15. Mouvement réduit
+    15. Animations d'enrichissement
+    16. Mouvement réduit
    ========================================================================== */
 
 /* 1. Design tokens -------------------------------------------------------- */
@@ -638,6 +639,26 @@ textarea {
 .profile.is-engaged .profile__orb {
   scale: 1.12;
   opacity: 1;
+}
+/* Onde de choc de la transformation logo ↔ carte (créée par card3d.js, se propage sur tout l'écran) */
+.shockwave {
+  position: fixed;
+  z-index: 0;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    circle,
+    rgba(242, 181, 68, 0.1) 0%,
+    transparent 45%,
+    rgba(242, 181, 68, 0.08) 58%,
+    rgba(242, 181, 68, 0.45) 66%,
+    rgba(255, 227, 163, 0.6) 68.5%,
+    rgba(242, 181, 68, 0.2) 70.5%,
+    transparent 72%
+  );
 }
 
 /* 6. Bandeau process ------------------------------------------------------- */
@@ -1558,7 +1579,556 @@ textarea {
   }
 }
 
-/* 15. Mouvement réduit ----------------------------------------------------- */
+/* 15. Animations d'enrichissement -------------------------------------------
+   Règle commune : l'état « final » est l'état par défaut. Les animations
+   d'entrée ne sont déclarées que si le visiteur accepte le mouvement
+   (prefers-reduced-motion: no-preference) ; sans elles, tout reste lisible. */
+
+/* Titre : « dessine » esquissé au crayon puis encré, « code. » tapé au clavier.
+   Déroulé : un crayon esquisse le mot en traits fins (deux passes, comme un croquis),
+   l'encre remplit les lettres, le crayon souligne le mot puis s'envole. */
+.hero__drawn {
+  position: relative;
+  display: inline-block;
+}
+/* Les deux passes du croquis : le mot en contour seul (data-word), invisibles au repos */
+.hero__drawn::before,
+.hero__drawn::after {
+  content: attr(data-word);
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: transparent;
+  pointer-events: none;
+  opacity: 0;
+}
+.hero__drawn::before {
+  -webkit-text-stroke: 1.2px rgba(242, 237, 228, 0.6);
+}
+.hero__drawn::after {
+  -webkit-text-stroke: 1px rgba(242, 181, 68, 0.45);
+  translate: 0.02em -0.015em; /* seconde passe légèrement décalée, comme une main qui repasse */
+}
+.hero__pencil {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 0.42em;
+  height: 0.42em;
+  translate: -8% -92%; /* la pointe (bas gauche) est le point qui dessine */
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 0.04em 0.06em rgba(0, 0, 0, 0.6));
+}
+.hero__scribble {
+  position: absolute;
+  left: -3%;
+  bottom: -0.12em;
+  width: 106%;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+.hero__scribble path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.hero__scribble-main {
+  stroke: var(--c-accent);
+  stroke-width: 5;
+}
+.hero__scribble-pass {
+  stroke: var(--c-accent-light);
+  stroke-width: 2.5;
+  opacity: 0.55;
+}
+.hero__typed {
+  white-space: nowrap;
+}
+/* Curseur de saisie : largeur nulle dans la ligne, barre dessinée en ::after */
+.hero__caret {
+  display: inline-block;
+  position: relative;
+  width: 0;
+  height: 0.8em;
+}
+.hero__caret::after {
+  content: "";
+  position: absolute;
+  left: 0.04em;
+  bottom: -0.02em;
+  width: 0.07em;
+  height: 0.82em;
+  border-radius: 2px;
+  background: var(--c-accent);
+  animation: caret-blink 1s steps(1) infinite;
+}
+.hero__caret.is-done::after {
+  animation: caret-blink 1s steps(1) 3, fade-out 0.4s ease 3s forwards;
+}
+.hero__rest {
+  visibility: hidden;
+}
+
+/* Logo du header : les deux bandes du monogramme s'emboîtent, puis un reflet ambré le traverse.
+   Au survol, les bandes s'écartent légèrement et se referment. */
+.logo-mark {
+  overflow: visible;
+}
+.logo-mark__a,
+.logo-mark__b {
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.logo-mark__glint {
+  transform: translateX(-10px) skewX(-18deg);
+  opacity: 0;
+}
+@media (hover: hover) {
+  .brand:hover .logo-mark__a {
+    transform: translate(-3px, -4px);
+  }
+  .brand:hover .logo-mark__b {
+    transform: translate(3px, 4px);
+  }
+}
+
+/* Lumière qui suit la souris sur les cartes (--mx / --my posés par main.js) */
+.project-card,
+.skill-card,
+.mini-card {
+  position: relative;
+}
+.project-card::after,
+.skill-card::after,
+.mini-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(242, 181, 68, 0.09), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+/* Bordure éclairée sous le curseur (masque : on ne garde que l'épaisseur de la bordure) */
+.skill-card::before,
+.mini-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(242, 181, 68, 0.75), transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+@media (hover: hover) {
+  .project-card:hover::after,
+  .skill-card:hover::after,
+  .mini-card:hover::after,
+  .skill-card:hover::before,
+  .mini-card:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Bandeau process : une ligne ambrée se remplit au défilement (--progress posé par main.js) */
+.process {
+  position: relative;
+}
+.process__line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--c-accent), var(--c-accent-light));
+  box-shadow: 0 0 12px rgba(242, 181, 68, 0.6);
+  transform: scaleX(var(--progress, 1));
+  transform-origin: left center;
+  pointer-events: none;
+}
+.process__num {
+  transition: opacity 0.4s ease, text-shadow 0.4s ease;
+}
+.js .process li:not(.is-lit) .process__num {
+  opacity: 0.4;
+}
+.process li.is-lit .process__num {
+  text-shadow: 0 0 14px rgba(242, 181, 68, 0.7);
+}
+
+/* Fond : grille de points discrète, plus vive autour du pointeur */
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgba(242, 237, 228, 0.06) 1px, transparent 1.5px);
+  background-size: 26px 26px;
+}
+.bg-grid__glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 440px;
+  height: 440px;
+  background-image: radial-gradient(circle, rgba(242, 181, 68, 0.55) 1.1px, transparent 1.6px);
+  background-size: 26px 26px;
+  -webkit-mask: radial-gradient(circle closest-side, #000 0%, transparent 100%);
+  mask: radial-gradient(circle closest-side, #000 0%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  will-change: transform;
+}
+.bg-grid__glow.is-on {
+  opacity: 1;
+}
+
+/* Carte projet → fenêtre de détails (View Transitions) */
+.project-dialog[data-morph][open] {
+  animation: none; /* la transition remplace le fondu + montée habituel */
+}
+::view-transition-group(project-media) {
+  animation-duration: 0.5s;
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-old(project-media),
+::view-transition-new(project-media) {
+  height: 100%;
+  object-fit: cover;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.35s;
+}
+
+/* « Du croquis au code » : curseur avant / après */
+.compare {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.compare__frame {
+  --pos: 50%;
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  border: 1px solid var(--c-border);
+  background: var(--c-bg);
+  user-select: none;
+}
+.compare__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.compare__img--before {
+  clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+}
+.compare__handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pos);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--c-accent);
+  box-shadow: 0 0 14px rgba(242, 181, 68, 0.7);
+  pointer-events: none;
+}
+.compare__handle::after {
+  content: "‹ ›";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+  font: 700 16px/1 var(--f-mono);
+  box-shadow: 0 6px 20px -6px rgba(0, 0, 0, 0.7);
+}
+.compare__tag {
+  position: absolute;
+  top: var(--s-3);
+  font-family: var(--f-mono);
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: var(--r-xs);
+  background: rgba(15, 14, 12, 0.85);
+  color: var(--c-text-soft);
+  pointer-events: none;
+}
+.compare__tag--before {
+  left: var(--s-3);
+}
+.compare__tag--after {
+  right: var(--s-3);
+}
+/* Le vrai contrôle : un input range invisible qui couvre tout le cadre (souris, doigt, clavier) */
+.compare__range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+.compare__frame:has(.compare__range:focus-visible) {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 3px;
+}
+.compare__note {
+  font-size: 13px;
+  color: var(--c-text-muted);
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+/* Esquisse : révélée de gauche à droite à un rythme irrégulier (accélère, ralentit) */
+@keyframes sketch {
+  0% {
+    opacity: 1;
+    clip-path: inset(-30% 100% -30% -5%);
+  }
+  21% {
+    clip-path: inset(-30% 85% -30% -5%);
+  }
+  43% {
+    clip-path: inset(-30% 68% -30% -5%);
+  }
+  64% {
+    clip-path: inset(-30% 48% -30% -5%);
+  }
+  85% {
+    clip-path: inset(-30% 22% -30% -5%);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(-30% -5% -30% -5%);
+  }
+}
+@keyframes sketch-out {
+  to {
+    opacity: 0;
+  }
+}
+/* L'encre remplit les lettres esquissées */
+@keyframes ink {
+  from {
+    color: transparent;
+  }
+  to {
+    color: var(--c-text);
+  }
+}
+/* Trait du soulignement : invisible tant qu'il n'a pas commencé (sinon l'extrémité arrondie fait un point) */
+@keyframes draw {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  2% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes draw-pass {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  2% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0.55;
+    stroke-dashoffset: 0;
+  }
+}
+/* Trajet du crayon (pourcentages de la boîte du mot) :
+   esquisse le mot en ondulant (0 → 47 %), revient au début en se levant (→ 58 %),
+   souligne (→ 84 %), puis s'envole (→ 100 %). */
+@keyframes pencil {
+  0% {
+    left: 0%;
+    top: 55%;
+    opacity: 0;
+    rotate: 0deg;
+  }
+  4% {
+    opacity: 1;
+  }
+  10% {
+    left: 15%;
+    top: 30%;
+    rotate: -4deg;
+  }
+  20% {
+    left: 32%;
+    top: 72%;
+    rotate: 3deg;
+  }
+  30% {
+    left: 52%;
+    top: 34%;
+    rotate: -4deg;
+  }
+  40% {
+    left: 78%;
+    top: 70%;
+    rotate: 3deg;
+  }
+  47% {
+    left: 100%;
+    top: 45%;
+    rotate: 0deg;
+  }
+  52% {
+    left: 62%;
+    top: 12%;
+    rotate: -10deg;
+  }
+  58% {
+    left: 0%;
+    top: 104%;
+    rotate: 0deg;
+  }
+  70% {
+    left: 48%;
+    top: 112%;
+    rotate: 4deg;
+  }
+  84% {
+    left: 100%;
+    top: 106%;
+    rotate: 0deg;
+    opacity: 1;
+  }
+  100% {
+    left: 118%;
+    top: 40%;
+    rotate: 18deg;
+    opacity: 0;
+  }
+}
+/* Bande du haut : arrive d'en haut à gauche en pivotant légèrement et se cale (sans dépasser : les bandes ne doivent pas se chevaucher) */
+@keyframes logo-in-a {
+  0% {
+    opacity: 0;
+    transform: translate(-26px, -46px) rotate(-8deg);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Bande du bas : arrive d'en bas à droite, en miroir */
+@keyframes logo-in-b {
+  0% {
+    opacity: 0;
+    transform: translate(26px, 46px) rotate(8deg);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Petit « clic » d'emboîtement : le logo se tasse puis reprend sa taille */
+@keyframes logo-lock {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(0.9);
+  }
+}
+@keyframes logo-glint {
+  0% {
+    opacity: 1;
+    transform: translateX(-10px) skewX(-18deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(230px) skewX(-18deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Chronologie (s) : esquisse 0.5 → 1.4, encre 1.25 → 1.85, soulignement 1.6 → 2.1, crayon 0.5 → 2.4 */
+  .hero__drawn {
+    animation: ink 0.6s ease 1.25s both;
+  }
+  .hero__drawn::before {
+    animation: sketch 0.9s linear 0.5s both, sketch-out 0.45s ease 1.9s forwards;
+  }
+  .hero__drawn::after {
+    animation: sketch 0.9s linear 0.62s both, sketch-out 0.45s ease 1.9s forwards;
+  }
+  .hero__pencil {
+    animation: pencil 1.9s ease-in-out 0.5s both;
+  }
+  .hero__scribble-main {
+    animation: draw 0.5s ease-in-out 1.6s both;
+  }
+  .hero__scribble-pass {
+    animation: draw-pass 0.45s ease-in-out 1.78s both;
+  }
+  .logo-mark__a,
+  .logo-mark__b {
+    transform-box: view-box;
+    transform-origin: 50% 50%;
+  }
+  .logo-mark__a {
+    animation: logo-in-a 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.15s backwards;
+  }
+  .logo-mark__b {
+    animation: logo-in-b 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards;
+  }
+  .logo-mark {
+    transform-origin: 50% 50%;
+    animation: logo-lock 0.35s ease-out 1.05s;
+  }
+  .logo-mark__glint {
+    animation: logo-glint 0.9s cubic-bezier(0.45, 0, 0.25, 1) 1.35s;
+  }
+}
+
+/* 16. Mouvement réduit ----------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

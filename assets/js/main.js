@@ -11,7 +11,8 @@
  *   7. Formulaire de contact (Formspree)
  *   8. Initialisation
  */
-import { projects, filters, coverColors } from "./projects.js?v=5";
+import { projects, filters, coverColors } from "./projects.js?v=7";
+import { initEffects } from "./effects.js?v=3";
 
 /* 1. Configuration --------------------------------------------------------- */
 
@@ -157,6 +158,8 @@ function renderProjects() {
 
 const dialog = $("#project-dialog");
 const dlg = {
+  media: $(".dialog__media"),
+  compare: $("#dialog-compare"),
   shot: $("#dialog-shot"),
   thumbs: $("#dialog-thumbs"),
   status: $("#dialog-status"),
@@ -245,6 +248,97 @@ function renderThumbs(images) {
   dlg.thumbs.replaceChildren(...thumbs);
 }
 
+/**
+ * « Du croquis au code » : curseur avant / après (maquette ↔ site intégré).
+ * Le contrôle est un vrai <input type="range"> : souris, doigt et clavier.
+ */
+function renderCompare(project) {
+  const compare = project.compare;
+  dlg.compare.hidden = !compare;
+  if (!compare) {
+    dlg.compare.replaceChildren();
+    return;
+  }
+
+  const { before, after } = compare;
+  const range = el("input", {
+    class: "compare__range",
+    type: "range",
+    min: "0",
+    max: "100",
+    value: "50",
+    "aria-label": `Comparer ${before.label.toLowerCase()} (à gauche) et ${after.label.toLowerCase()} (à droite)`,
+  });
+  const frame = el("div", { class: "compare__frame" }, [
+    el("img", { class: "compare__img", src: after.src, alt: after.alt, loading: "lazy", decoding: "async", width: "1600", height: "900" }),
+    el("img", { class: "compare__img compare__img--before", src: before.src, alt: before.alt, loading: "lazy", decoding: "async", width: "1600", height: "900" }),
+    el("span", { class: "compare__tag compare__tag--before", "aria-hidden": "true", text: before.label }),
+    el("span", { class: "compare__tag compare__tag--after", "aria-hidden": "true", text: after.label }),
+    el("span", { class: "compare__handle", "aria-hidden": "true" }),
+    range,
+  ]);
+
+  const setPos = (value) => frame.style.setProperty("--pos", `${value}%`);
+  let hint = 0; // animation d'indice en cours (requestAnimationFrame)
+  range.addEventListener("input", () => {
+    cancelAnimationFrame(hint);
+    setPos(range.value);
+  });
+
+  dlg.compare.replaceChildren(
+    el("figcaption", { class: "dialog__label", text: "// Du croquis au code" }),
+    frame,
+    compare.note ? el("p", { class: "compare__note", text: compare.note }) : null
+  );
+
+  // Indice : à la première apparition, le curseur fait un aller-retour pour montrer qu'il bouge
+  if (reducedMotion.matches || !("IntersectionObserver" in window)) return;
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      const start = performance.now();
+      const step = (now) => {
+        const t = Math.min(1, (now - start) / 1600);
+        const value = 50 + Math.sin(t * Math.PI * 2) * 22 * (1 - t); // 50 → 72 → 34 → 50, amorti
+        setPos(value.toFixed(2));
+        range.value = String(Math.round(value));
+        if (t < 1) hint = requestAnimationFrame(step);
+      };
+      hint = requestAnimationFrame(step);
+    },
+    { root: dialog, threshold: 0.6 }
+  );
+  observer.observe(frame);
+}
+
+/**
+ * Morphing entre la couverture de la carte et le haut de la fenêtre (View Transitions API).
+ * `from` porte le nom avant le changement, `to` après. Sans support : changement direct.
+ */
+function morph(from, to, update) {
+  if (!document.startViewTransition || reducedMotion.matches || !from || !to) {
+    update();
+    return;
+  }
+  from.style.viewTransitionName = "project-media";
+  const transition = document.startViewTransition(() => {
+    from.style.viewTransitionName = "";
+    to.style.viewTransitionName = "project-media";
+    update();
+  });
+  transition.finished.finally(() => {
+    to.style.viewTransitionName = "";
+  });
+}
+
+/** Ferme la fenêtre ; elle se « range » dans sa carte si on revient à la grille. */
+function closeDialog() {
+  if (!dialog.open) return;
+  const cover = !goToContactOnClose && lastTrigger?.isConnected ? lastTrigger.querySelector(".project-card__cover") : null;
+  morph(cover ? dlg.media : null, cover, () => dialog.close());
+}
+
 function openProject(project, trigger) {
   activeProject = project;
   lastTrigger = trigger;
@@ -282,15 +376,21 @@ function openProject(project, trigger) {
 
   renderThumbs(project.images ?? []);
   showShot(0);
+  renderCompare(project);
 
-  dialog.showModal();
-  dialog.scrollTop = 0;
-  document.documentElement.classList.add("is-locked"); // bloque le défilement de la page
-  dlg.close.focus();
+  const cover = trigger.querySelector(".project-card__cover");
+  // Avec le morphing, l'animation d'ouverture habituelle (fondu + montée) est coupée
+  if (document.startViewTransition && !reducedMotion.matches) dialog.dataset.morph = "";
+  morph(cover, dlg.media, () => {
+    dialog.showModal();
+    dialog.scrollTop = 0;
+    document.documentElement.classList.add("is-locked"); // bloque le défilement de la page
+    dlg.close.focus();
+  });
 }
 
 function setupDialog() {
-  dlg.close.addEventListener("click", () => dialog.close());
+  dlg.close.addEventListener("click", closeDialog);
 
   // Carrousel : flèches, clavier (← →) et glissement du doigt
   dlg.prev.addEventListener("click", () => showShot(currentShot - 1));
@@ -315,19 +415,25 @@ function setupDialog() {
 
   // Clic sur le fond : la cible est alors le <dialog> lui-même (son contenu le remplit entièrement)
   dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) dialog.close();
+    if (event.target === dialog) closeDialog();
   });
 
   // « Une question sur ce projet ? » : ferme puis descend jusqu'au contact
   dlg.ask.addEventListener("click", (event) => {
     event.preventDefault();
     goToContactOnClose = true;
-    dialog.close();
+    closeDialog();
   });
 
-  // Échap est géré nativement par <dialog> et déclenche aussi « close »
+  // Échap : on remplace la fermeture native par la nôtre (pour le morphing)
+  dialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    closeDialog();
+  });
+
   dialog.addEventListener("close", () => {
     document.documentElement.classList.remove("is-locked");
+    delete dialog.dataset.morph;
 
     if (goToContactOnClose) {
       $("#contact").scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth" });
@@ -543,10 +649,11 @@ setupMobileMenu();
 setupActiveLink();
 observeReveals();
 setupContactForm();
+initEffects({ email: CONTACT_EMAIL });
 
 // Fiche personnage en 3D (Three.js), chargée à part : en cas d'échec, la fiche HTML reste.
 if (!reducedMotion.matches) {
-  import("./card3d.js?v=1")
+  import("./card3d.js?v=6")
     .then((m) => m.initCard3D())
     .catch((err) => console.warn("Fiche 3D indisponible :", err));
 }
