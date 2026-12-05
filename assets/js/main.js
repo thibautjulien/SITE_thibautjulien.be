@@ -543,3 +543,10 @@ setupMobileMenu();
 setupActiveLink();
 observeReveals();
 setupContactForm();
+
+// Fiche personnage en 3D (Three.js), chargée à part : en cas d'échec, la fiche HTML reste.
+if (!reducedMotion.matches) {
+  import("./card3d.js?v=1")
+    .then((m) => m.initCard3D())
+    .catch((err) => console.warn("Fiche 3D indisponible :", err));
+}

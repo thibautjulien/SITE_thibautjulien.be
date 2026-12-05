@@ -366,18 +366,17 @@ textarea {
 }
 
 .brand__logo {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: var(--c-accent);
-  color: var(--c-on-accent);
   display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--f-display);
-  font-weight: 800;
-  font-size: 22px;
-  letter-spacing: -0.03em;
+  color: var(--c-text);
+  transition: color 0.2s ease;
+}
+.brand__logo svg {
+  display: block;
+  width: 32px;
+  height: auto;
+}
+.brand:hover .brand__logo {
+  color: var(--c-accent);
 }
 
 .brand__name {
@@ -610,6 +609,35 @@ textarea {
   margin: 0;
   font-size: 12px;
   color: var(--c-text-muted);
+}
+
+/* Fiche en 3D (assets/js/card3d.js) : le canvas dessine la carte, la fiche HTML
+   reste par-dessus, invisible, pour l'accessibilité et pour capter le pointeur. */
+.profile__canvas {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+.profile.is-3d .profile__card {
+  z-index: 2;
+  opacity: 0;
+  animation: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+.profile.is-3d .profile__card.is-grabbing {
+  cursor: grabbing;
+}
+.profile.is-3d .profile__orb {
+  transition: scale 0.8s var(--ease-out), opacity 0.8s var(--ease-out);
+  opacity: 0.85;
+}
+.profile.is-engaged .profile__orb {
+  scale: 1.12;
+  opacity: 1;
 }
 
 /* 6. Bandeau process ------------------------------------------------------- */
